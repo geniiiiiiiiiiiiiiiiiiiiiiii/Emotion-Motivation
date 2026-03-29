@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LernApp — Emotionen & Motivation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #f5f3ee; --bg2: #eceae3; --card: #ffffff; --border: #ddd9d0;
+  --text: #1a1814; --text2: #6b6760; --text3: #9c9891;
+  --green: #2d6a4f; --green-bg: #d8f3dc; --red: #b5153b; --red-bg: #fde8ee;
+  --blue: #1d4e89; --blue-bg: #dbeafe; --amber: #92400e; --amber-bg: #fef3c7;
+  --purple: #5b21b6; --purple-bg: #ede9fe; --accent: #c9622a; --accent-bg: #fdebd9;
+  --shadow: 0 2px 12px rgba(0,0,0,0.07); --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+  --radius: 12px; --radius-sm: 8px; --sidebar-w: 260px;
+  --transition: 0.22s cubic-bezier(0.4,0,0.2,1);
+}
+[data-dark] {
+  --bg: #13121a; --bg2: #1c1b25; --card: #22212e; --border: #2e2d3d;
+  --text: #f0eeea; --text2: #c8c5d0; --text3: #8a8798;
+  --green-bg: #0d2e1a; --red-bg: #2a0d17; --blue-bg: #0d1f35;
+  --amber-bg: #2a1a00; --purple-bg: #1a0d35; --accent-bg: #2a1200;
+  --shadow: 0 2px 12px rgba(0,0,0,0.3); --shadow-lg: 0 8px 32px rgba(0,0,0,0.5);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background var(--transition),color var(--transition)}
+button{cursor:pointer;font-family:inherit;border:none;background:none}
+input{font-family:inherit}
+a{color:inherit;text-decoration:none}
+#app{display:flex;min-height:100vh}
+#sidebar{width:var(--sidebar-w);background:var(--card);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;transition:transform var(--transition)}
+#main-wrap{margin-left:var(--sidebar-w);flex:1;min-height:100vh;transition:margin var(--transition);display:flex;flex-direction:column}
+body.sidebar-collapsed #sidebar{transform:translateX(calc(-1 * var(--sidebar-w)))}
+body.sidebar-collapsed #main-wrap{margin-left:0}
+#sidebar-collapse-btn{position:absolute;right:-17px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:var(--card);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:101;box-shadow:var(--shadow);transition:background var(--transition),box-shadow var(--transition)}
+#sidebar-collapse-btn:hover{background:var(--bg2);box-shadow:var(--shadow-lg)}
+#sidebar-collapse-btn svg{width:15px;height:15px;stroke:var(--text2);transition:transform var(--transition)}
+body.sidebar-collapsed #sidebar-collapse-btn svg{transform:rotate(180deg)}
+.sidebar-logo{padding:20px 20px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.sidebar-logo-mark{width:32px;height:32px;background:var(--text);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sidebar-logo-mark svg{width:18px;height:18px;fill:var(--bg)}
+.sidebar-logo-text{font-family:'Lora',serif;font-size:1.05rem;font-weight:600;line-height:1.2}
+.sidebar-logo-sub{font-size:0.68rem;color:var(--text3);letter-spacing:0.05em;text-transform:uppercase}
+.sidebar-nav{flex:1;overflow-y:auto;padding:10px 0}
+.sidebar-section-label{font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);font-weight:600;padding:10px 18px 4px}
+.sidebar-item{display:flex;align-items:center;gap:9px;padding:8px 18px;font-size:0.84rem;color:var(--text2);cursor:pointer;transition:background var(--transition),color var(--transition);position:relative}
+.sidebar-item:hover,.sidebar-item.active{background:var(--bg);color:var(--text)}
+.sidebar-item.active::before{content:'';position:absolute;left:0;top:20%;bottom:20%;width:3px;background:var(--accent);border-radius:0 2px 2px 0}
+.sidebar-item-icon{width:16px;height:16px;stroke:currentColor;flex-shrink:0}
+.sidebar-footer{padding:14px;border-top:1px solid var(--border);display:flex;gap:8px}
+.sidebar-footer-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px;border-radius:var(--radius-sm);background:var(--bg);color:var(--text2);font-size:0.78rem;transition:background var(--transition)}
+.sidebar-footer-btn:hover{background:var(--bg2);color:var(--text)}
+.sidebar-footer-btn svg{width:14px;height:14px;stroke:currentColor}
+#topbar{background:var(--card);border-bottom:1px solid var(--border);padding:0 24px;height:56px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:90}
+.topbar-toggle{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);background:var(--bg);color:var(--text2);transition:background var(--transition)}
+.topbar-toggle:hover{background:var(--bg2);color:var(--text)}
+.topbar-toggle svg{width:18px;height:18px;stroke:currentColor}
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:0.82rem;color:var(--text3)}
+.breadcrumb .sep{color:var(--text3)}
+.breadcrumb .current{color:var(--text);font-weight:500}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.hub-back-topbar{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:var(--radius-sm);background:var(--bg);border:1.5px solid var(--border);color:var(--text2);font-size:0.8rem;font-weight:500;transition:all var(--transition);white-space:nowrap}
+.hub-back-topbar:hover{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
+.hub-back-topbar svg{width:13px;height:13px;stroke:currentColor;flex-shrink:0}
+.dark-toggle{width:36px;height:36px;border-radius:var(--radius-sm);background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--text2);transition:background var(--transition)}
+.dark-toggle:hover{background:var(--bg2);color:var(--text)}
+.dark-toggle svg{width:17px;height:17px;stroke:currentColor}
+#content{flex:1;padding:32px 36px;max-width:1100px;margin:0 auto;width:100%}
+.page{display:none}
+.page.active{display:block;animation:fadeUp 0.3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.landing-hero{text-align:center;padding:48px 0 40px}
+.landing-eyebrow{display:inline-block;font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);background:var(--accent-bg);padding:4px 14px;border-radius:99px;margin-bottom:16px;font-weight:600}
+.landing-title{font-family:'Lora',serif;font-size:clamp(2rem,4vw,3rem);font-weight:600;line-height:1.15;margin-bottom:12px}
+.landing-title em{font-style:italic;color:var(--accent)}
+.landing-subtitle{font-size:1rem;color:var(--text2);max-width:520px;margin:0 auto 36px;line-height:1.65}
+.mode-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-bottom:32px}
+.mode-card{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);padding:24px 20px;cursor:pointer;transition:border-color var(--transition),box-shadow var(--transition),transform var(--transition);position:relative;overflow:hidden;text-align:left}
+.mode-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--card-accent,transparent) 0%,transparent 60%);pointer-events:none;opacity:0;transition:opacity var(--transition)}
+.mode-card:hover{border-color:var(--card-accent-border,var(--accent));box-shadow:var(--shadow-lg);transform:translateY(-3px)}
+.mode-card:hover::before{opacity:1}
+.mode-card[data-mode="crash"]{--card-accent:#fff3f0;--card-accent-border:#e87060}
+.mode-card[data-mode="standard"]{--card-accent:#f0f7ff;--card-accent-border:#4a90d9}
+.mode-card[data-mode="full"]{--card-accent:#f0fdf4;--card-accent-border:#2d9e5f}
+.mode-card[data-mode="quiz"]{--card-accent:#faf0ff;--card-accent-border:#8b5cf6}
+.mode-card[data-mode="exam"]{--card-accent:#fffbf0;--card-accent-border:#d97706}
+.mode-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;font-size:1.3rem}
+.mode-card[data-mode="crash"] .mode-icon{background:#fde8e4}
+.mode-card[data-mode="standard"] .mode-icon{background:#dbeafe}
+.mode-card[data-mode="full"] .mode-icon{background:#d1fae5}
+.mode-card[data-mode="quiz"] .mode-icon{background:#ede9fe}
+.mode-card[data-mode="exam"] .mode-icon{background:#fef3c7}
+.mode-label{font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;font-weight:600;margin-bottom:4px;color:var(--text3)}
+.mode-name{font-family:'Lora',serif;font-size:1.15rem;font-weight:600;margin-bottom:6px}
+.mode-desc{font-size:0.81rem;color:var(--text2);line-height:1.55}
+.mode-badge{position:absolute;top:14px;right:14px;font-size:0.65rem;font-weight:600;padding:3px 8px;border-radius:99px;letter-spacing:0.05em}
+.badge-new{background:var(--green-bg);color:var(--green)}
+.badge-hot{background:var(--red-bg);color:var(--red)}
+.section-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:24px;flex-wrap:wrap}
+.section-title{font-family:'Lora',serif;font-size:1.6rem;font-weight:600}
+.section-title small{display:block;font-family:'DM Sans',sans-serif;font-size:0.78rem;color:var(--text3);font-weight:400;margin-top:2px}
+.section-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--radius-sm);font-size:0.82rem;font-weight:500;transition:all var(--transition);cursor:pointer;border:1.5px solid transparent}
+.btn-secondary{background:var(--bg);color:var(--text2);border-color:var(--border)}
+.btn-secondary:hover{background:var(--bg2);color:var(--text)}
+.btn-accent{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-accent:hover{opacity:0.88}
+.btn svg{width:14px;height:14px;stroke:currentColor}
+.progress-bar-wrap{background:var(--bg2);border-radius:99px;height:5px;overflow:hidden;margin-bottom:6px}
+.progress-bar-fill{height:100%;background:var(--accent);border-radius:99px;transition:width 0.4s ease}
+.progress-label{font-size:0.72rem;color:var(--text3);display:flex;justify-content:space-between;margin-bottom:16px}
+.crash-slide-wrap{max-width:620px;margin:0 auto}
+.crash-slide{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);padding:32px 28px;min-height:300px;display:flex;flex-direction:column;gap:16px;animation:fadeUp 0.25s ease}
+.crash-slide-eyebrow{font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.crash-slide-title{font-family:'Lora',serif;font-size:1.4rem;font-weight:600;line-height:1.3}
+.crash-slide-body{font-size:0.88rem;color:var(--text2);line-height:1.75;flex:1}
+.crash-slide-body ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.crash-slide-body ul li{display:flex;align-items:flex-start;gap:8px}
+.crash-slide-body ul li::before{content:'→';color:var(--accent);font-weight:700;flex-shrink:0;margin-top:1px}
+.crash-slide-body strong{color:var(--text)}
+.crash-nav{display:flex;align-items:center;justify-content:space-between;margin-top:20px;gap:12px}
+.crash-nav-counter{font-size:0.8rem;color:var(--text3);font-family:'DM Mono',monospace}
+.crash-dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:4px}
+.crash-dot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:background var(--transition),transform var(--transition);cursor:pointer}
+.crash-dot.active{background:var(--accent);transform:scale(1.3)}
+.crash-dot.done{background:var(--green)}
+.summary-grid{display:grid;gap:16px}
+.topic-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.topic-card-header{padding:16px 20px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:background var(--transition)}
+.topic-card-header:hover{background:var(--bg)}
+.topic-emoji{font-size:1.1rem;width:32px;text-align:center;flex-shrink:0}
+.topic-card-title{font-weight:600;font-size:0.95rem;flex:1}
+.topic-card-meta{font-size:0.72rem;color:var(--text3);flex-shrink:0}
+.topic-card-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all var(--transition);cursor:pointer}
+.topic-card-check svg{width:12px;height:12px;stroke:transparent;transition:stroke var(--transition)}
+.topic-card.checked .topic-card-check{background:var(--green);border-color:var(--green)}
+.topic-card.checked .topic-card-check svg{stroke:#fff}
+.topic-card-chevron{width:16px;height:16px;stroke:var(--text3);transition:transform var(--transition);flex-shrink:0}
+.topic-card.open .topic-card-chevron{transform:rotate(180deg)}
+.topic-card-body{display:none;padding:0 20px 18px;border-top:1px solid var(--border)}
+.topic-card.open .topic-card-body{display:block;animation:fadeUp 0.2s ease}
+.topic-card-body p{font-size:0.88rem;color:var(--text2);line-height:1.7;margin-top:14px}
+.topic-card-body p+p{margin-top:8px}
+.info-box{border-radius:var(--radius-sm);padding:12px 14px;margin-top:12px;font-size:0.83rem;line-height:1.6}
+.info-box.green{background:var(--green-bg);border-left:3px solid var(--green);color:var(--green)}
+.info-box.red{background:var(--red-bg);border-left:3px solid var(--red);color:var(--red)}
+.info-box.blue{background:var(--blue-bg);border-left:3px solid var(--blue);color:var(--blue)}
+.info-box.amber{background:var(--amber-bg);border-left:3px solid var(--amber);color:var(--amber)}
+.info-box.purple{background:var(--purple-bg);border-left:3px solid var(--purple);color:var(--purple)}
+.tag-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tag{display:inline-block;font-size:0.72rem;font-weight:500;padding:3px 10px;border-radius:99px;background:var(--bg2);color:var(--text2)}
+.tag.green{background:var(--green-bg);color:var(--green)}.tag.red{background:var(--red-bg);color:var(--red)}.tag.blue{background:var(--blue-bg);color:var(--blue)}
+.example-block{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;margin-top:12px;font-size:0.83rem;line-height:1.6;font-style:italic;color:var(--text2)}
+.example-block strong{font-style:normal;color:var(--text);font-size:0.75rem;text-transform:uppercase;letter-spacing:0.06em;display:block;margin-bottom:4px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media(max-width:600px){.two-col{grid-template-columns:1fr}}
+.mini-table{width:100%;border-collapse:collapse;font-size:0.82rem;margin-top:12px}
+.mini-table th{text-align:left;padding:8px 10px;background:var(--bg2);font-weight:600;font-size:0.75rem;color:var(--text2)}
+.mini-table td{padding:8px 10px;border-top:1px solid var(--border);color:var(--text2);line-height:1.5}
+.mini-table tr:last-child td{border-bottom:1px solid var(--border)}
+.flashcard-wrap{display:flex;flex-direction:column;align-items:center;gap:20px;padding:12px 0}
+.flashcard-counter{font-size:0.8rem;color:var(--text3)}
+.flashcard{width:100%;max-width:520px;height:240px;perspective:1000px;cursor:pointer}
+.flashcard-inner{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform 0.5s cubic-bezier(0.4,0,0.2,1)}
+.flashcard.flipped .flashcard-inner{transform:rotateY(180deg)}
+.flashcard-face{position:absolute;inset:0;border-radius:var(--radius);border:2px solid var(--border);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;backface-visibility:hidden;box-shadow:var(--shadow)}
+.flashcard-back{transform:rotateY(180deg);background:var(--accent-bg);border-color:var(--accent)}
+.fc-label{font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);margin-bottom:12px;font-weight:600}
+.flashcard-back .fc-label{color:var(--accent)}
+.fc-term{font-family:'Lora',serif;font-size:1.3rem;font-weight:600;text-align:center;line-height:1.3;color:var(--text)}
+.fc-def{font-size:0.84rem;color:var(--text2);text-align:center;line-height:1.65}
+.fc-hint{font-size:0.72rem;color:var(--text3);margin-top:10px}
+.confidence-row{display:flex;gap:8px;margin-top:4px}
+.conf-btn{padding:10px 24px;border-radius:var(--radius-sm);font-size:0.82rem;font-weight:600;border:1.5px solid;transition:all var(--transition)}
+.conf-btn.again{background:var(--red-bg);color:var(--red);border-color:var(--red)}
+.conf-btn.good{background:var(--green-bg);color:var(--green);border-color:var(--green)}
+.conf-btn:hover{filter:brightness(0.9);transform:translateY(-1px)}
+.fc-status-row{display:flex;gap:16px;font-size:0.75rem;color:var(--text3)}
+.fc-status-item{display:flex;align-items:center;gap:4px}
+.fc-status-dot{width:8px;height:8px;border-radius:50%}
+.dot-red{background:var(--red)}.dot-green{background:var(--green)}
+.fc-done-screen{text-align:center;padding:48px 32px;background:var(--card);border-radius:var(--radius);border:1px solid var(--border)}
+.fc-done-screen h3{font-family:'Lora',serif;font-size:1.4rem;margin-bottom:8px}
+.fc-done-screen p{color:var(--text2);font-size:0.88rem;margin-bottom:20px}
+.matching-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+@media(max-width:640px){.matching-grid{grid-template-columns:1fr}}
+.matching-col-label{font-size:0.7rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text3);font-weight:600;margin-bottom:8px}
+.match-item{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:11px 14px;font-size:0.83rem;cursor:grab;user-select:none;transition:all var(--transition);line-height:1.4;color:var(--text)}
+.match-item:active{cursor:grabbing}
+.match-item.dragging{opacity:0.4;border-style:dashed}
+.drop-zone{background:var(--bg2);border:1.5px dashed var(--border);border-radius:var(--radius-sm);padding:11px 14px;font-size:0.83rem;color:var(--text3);min-height:48px;transition:all var(--transition);position:relative}
+.drop-zone.drag-over{border-color:var(--accent);background:var(--accent-bg)}
+.drop-zone.filled{background:var(--card);border-style:solid;border-color:var(--accent);color:var(--text)}
+.drop-zone .placed-label{font-size:0.68rem;color:var(--accent);font-weight:600;display:block;margin-bottom:2px}
+.drop-zone .remove-placement{position:absolute;top:6px;right:8px;width:18px;height:18px;border-radius:50%;background:var(--accent);color:#fff;font-size:0.65rem;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;font-weight:700}
+.matching-actions{display:flex;gap:8px;margin-top:14px}
+.match-result{font-size:0.82rem;margin-top:10px;padding:10px 14px;border-radius:var(--radius-sm)}
+.quiz-diff-select{display:flex;gap:6px;flex-wrap:wrap}
+.diff-btn{padding:7px 16px;border-radius:99px;font-size:0.78rem;font-weight:600;border:1.5px solid var(--border);background:var(--bg);color:var(--text2);transition:all var(--transition)}
+.diff-btn.active-easy{background:var(--green-bg);color:var(--green);border-color:var(--green)}
+.diff-btn.active-medium{background:var(--blue-bg);color:var(--blue);border-color:var(--blue)}
+.diff-btn.active-hard{background:var(--red-bg);color:var(--red);border-color:var(--red)}
+.quiz-q{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px 22px 16px}
+.quiz-q-number{font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--text3);font-weight:600;margin-bottom:8px}
+.quiz-q-text{font-size:0.97rem;font-weight:500;line-height:1.55;color:var(--text);margin-bottom:16px}
+.quiz-options{display:flex;flex-direction:column;gap:8px}
+.quiz-option{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--bg);cursor:pointer;transition:all var(--transition);font-size:0.86rem;line-height:1.45;text-align:left;color:var(--text)}
+.quiz-option:hover{border-color:var(--accent);background:var(--accent-bg)}
+.quiz-option.correct{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+.quiz-option.wrong{border-color:var(--red);background:var(--red-bg);color:var(--red)}
+.quiz-option.reveal-correct{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+.quiz-option.selected-exam{border-color:var(--accent);background:var(--accent-bg);color:var(--text)}
+.quiz-opt-letter{width:22px;height:22px;border-radius:50%;background:var(--bg2);font-size:0.72rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid var(--border);color:var(--text2)}
+.quiz-option.correct .quiz-opt-letter,.quiz-option.reveal-correct .quiz-opt-letter{background:var(--green);color:#fff;border-color:var(--green)}
+.quiz-option.wrong .quiz-opt-letter{background:var(--red);color:#fff;border-color:var(--red)}
+.quiz-explain{font-size:0.8rem;color:var(--text2);margin-top:10px;padding:10px 12px;background:var(--bg);border-radius:var(--radius-sm);display:none}
+.quiz-explain.visible{display:block}
+.quiz-result{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:32px;text-align:center}
+.quiz-score-ring{width:110px;height:110px;border-radius:50%;margin:0 auto 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:5px solid var(--border)}
+.quiz-score-ring.good{border-color:var(--green);background:var(--green-bg)}
+.quiz-score-ring.ok{border-color:#f59e0b;background:var(--amber-bg)}
+.quiz-score-ring.low{border-color:var(--red);background:var(--red-bg)}
+.quiz-score-num{font-family:'Lora',serif;font-size:2rem;font-weight:600;color:var(--text)}
+.quiz-score-label{font-size:0.7rem;color:var(--text3)}
+.quiz-result-grade{font-size:1.5rem;font-family:'Lora',serif;font-weight:600;margin:8px 0 4px;color:var(--text)}
+.quiz-result-sub{font-size:0.85rem;color:var(--text2);margin-bottom:20px}
+.history-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.history-item{display:flex;align-items:center;gap:10px;background:var(--bg);padding:10px 14px;border-radius:var(--radius-sm);font-size:0.8rem;color:var(--text2)}
+.history-score-pill{padding:3px 10px;border-radius:99px;font-weight:600;font-size:0.72rem}
+.history-score-pill.good{background:var(--green-bg);color:var(--green)}
+.history-score-pill.ok{background:var(--amber-bg);color:var(--amber)}
+.history-score-pill.low{background:var(--red-bg);color:var(--red)}
+.exam-setup{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:28px;text-align:center}
+.exam-setup h2{font-family:'Lora',serif;font-size:1.4rem;margin-bottom:8px;color:var(--text)}
+.exam-setup p{font-size:0.85rem;color:var(--text2);margin-bottom:20px;line-height:1.6}
+.exam-meta{display:flex;justify-content:center;gap:24px;margin-bottom:24px;flex-wrap:wrap}
+.exam-meta-item{text-align:center}
+.exam-meta-val{font-size:1.4rem;font-family:'Lora',serif;font-weight:600;color:var(--text)}
+.exam-meta-label{font-size:0.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em}
+.exam-timer{font-family:'DM Mono',monospace;font-size:2.5rem;font-weight:500;display:block;text-align:center;color:var(--accent)}
+.exam-timer.urgent{color:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+.exam-correction-list{display:flex;flex-direction:column;gap:12px;margin-top:20px;text-align:left}
+.exam-correction-item{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px}
+.exam-correction-item.correct-item{border-color:var(--green)}
+.exam-correction-item.wrong-item{border-color:var(--red)}
+.correction-q-text{font-size:0.88rem;font-weight:600;color:var(--text);margin-bottom:8px}
+.correction-your{font-size:0.8rem;padding:6px 10px;border-radius:var(--radius-sm);margin-bottom:4px}
+.correction-your.was-correct{background:var(--green-bg);color:var(--green)}
+.correction-your.was-wrong{background:var(--red-bg);color:var(--red)}
+.correction-answer{font-size:0.8rem;color:var(--green);background:var(--green-bg);padding:6px 10px;border-radius:var(--radius-sm);margin-bottom:6px}
+.correction-explain{font-size:0.78rem;color:var(--text2);font-style:italic}
+.glossary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:16px}
+.glossary-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;transition:box-shadow var(--transition)}
+.glossary-card:hover{box-shadow:var(--shadow)}
+.glossary-term{font-weight:600;font-size:0.92rem;margin-bottom:4px;color:var(--text)}
+.glossary-def{font-size:0.81rem;color:var(--text2);line-height:1.55}
+.glossary-tag{display:inline-block;font-size:0.65rem;font-weight:600;padding:2px 7px;border-radius:99px;margin-top:6px;text-transform:uppercase;letter-spacing:0.05em}
+#btt{position:fixed;bottom:24px;right:24px;width:42px;height:42px;border-radius:50%;background:var(--text);color:var(--bg);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;transition:opacity var(--transition);z-index:200}
+#btt.visible{opacity:1;pointer-events:all}
+#btt svg{width:18px;height:18px;stroke:currentColor}
+.confetti-piece{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:9999;animation:confettiFall linear forwards}
+@keyframes confettiFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+.divider{border:none;border-top:1px solid var(--border);margin:24px 0}
+.empty-state{text-align:center;padding:32px;color:var(--text3);font-size:0.85rem}
+blockquote{border-left:3px solid var(--accent);padding:10px 16px;margin:12px 0;background:var(--accent-bg);border-radius:0 var(--radius-sm) var(--radius-sm) 0;font-style:italic;font-size:0.85rem;color:var(--text2)}
+@media(max-width:768px){
+  #sidebar{transform:translateX(calc(-1 * var(--sidebar-w)))}
+  body.sidebar-collapsed #sidebar{transform:translateX(calc(-1 * var(--sidebar-w)))}
+  body.sidebar-mobile-open #sidebar{transform:translateX(0);box-shadow:var(--shadow-lg)}
+  #main-wrap{margin-left:0!important}
+  #content{padding:20px 16px}
+  .mode-grid{grid-template-columns:1fr 1fr}
+  #sidebar-collapse-btn{display:none}
+  .hub-back-topbar span{display:none}
+}
+@media(max-width:480px){.mode-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app">
+<aside id="sidebar">
+  <button id="sidebar-collapse-btn" onclick="toggleSidebar()">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-mark"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+    <div><div class="sidebar-logo-text">LernApp</div><div class="sidebar-logo-sub">Psychologie · Kap. 4</div></div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section-label">Modi</div>
+    <div class="sidebar-item active" data-nav="landing" onclick="showPage('landing',this)">
+      <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Startseite
+    </div>
+    <div class="sidebar-item" data-nav="crash" onclick="showPage('crash',this)">
+      <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Crash Course
+    </div>
+    <div class="sidebar-item" data-nav="standard" onclick="showPage('standard',this)">
+      <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Standard
+    </div>
+    <div class="sidebar-item" data-nav="full" onclick="showPage('full',this)">
+      <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Vollständig
+    </div>
+    <div class="sidebar-section-label">Übungen</div>
+    <div class="sidebar-item" data-nav="flashcards" onclick="showPage('flashcards',this)">
+      <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>Karteikarten
+    </div>
+    <div class="sidebar-item" data-nav="matching" onclick="showPage('matching',this)">
+      <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>Zuordnung
+    </div>
+    <div class="sidebar-item" data-nav="quiz" onclick="showPage('quiz',this)">
+      <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Quiz
+    </div>
+    <div class="sidebar-item" data-nav="exam" onclick="showPage('exam',this)">
+      <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Prüfungssimulation
+    </div>
+    <div class="sidebar-section-label">Referenz</div>
+    <div class="sidebar-item" data-nav="glossary" onclick="showPage('glossary',this)">
+      <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Glossar
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <button class="sidebar-footer-btn" onclick="toggleDark()">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>Dark Mode
+    </button>
+  </div>
+</aside>
+
+<div id="main-wrap">
+  <header id="topbar">
+    <button class="topbar-toggle" onclick="toggleSidebarMobile()">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="breadcrumb">
+      <span style="color:var(--text2)">LernApp</span><span class="sep">/</span>
+      <span class="current" id="breadcrumb-current">Startseite</span>
+    </div>
+    <div class="topbar-right">
+      <a href="https://geniiiiiiiiiiiiiiiiiiiiiiii.github.io/lernapp/" class="hub-back-topbar">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        <span>LernHub</span>
+      </a>
+      <button class="dark-toggle" onclick="toggleDark()">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="content">
+
+    <!-- LANDING -->
+    <section class="page active" id="page-landing">
+      <div class="landing-hero">
+        <div class="landing-eyebrow">Psychologie — Kapitel 4</div>
+        <h1 class="landing-title">Emotionen &amp;<br/><em>Motivation</em></h1>
+        <p class="landing-subtitle">Von Grundgefühlen über Angst bis hin zu Aggression — alles aus Kapitel 4 kompakt aufbereitet.</p>
+      </div>
+      <div class="mode-grid">
+        <div class="mode-card" data-mode="crash" onclick="showPage('crash',null)"><div class="mode-icon">⚡</div><div class="mode-label">Modus 1</div><div class="mode-name">Crash Course</div><div class="mode-desc">Blitz-Durchgang Folie für Folie. Ziel: Note ~4.0</div><span class="mode-badge badge-hot">Schnell</span></div>
+        <div class="mode-card" data-mode="standard" onclick="showPage('standard',null)"><div class="mode-icon">📄</div><div class="mode-label">Modus 2</div><div class="mode-name">Standard</div><div class="mode-desc">Strukturierter Überblick. Ziel: Note ~5.0</div></div>
+        <div class="mode-card" data-mode="full" onclick="showPage('full',null)"><div class="mode-icon">📚</div><div class="mode-label">Modus 3</div><div class="mode-name">Vollständig</div><div class="mode-desc">Alles im Detail. Ziel: Note 6.0</div><span class="mode-badge badge-new">Komplett</span></div>
+        <div class="mode-card" data-mode="quiz" onclick="showPage('quiz',null)"><div class="mode-icon">❓</div><div class="mode-label">Modus 4</div><div class="mode-name">Quiz</div><div class="mode-desc">18 Fragen, drei Schwierigkeitsstufen.</div></div>
+        <div class="mode-card" data-mode="exam" onclick="showPage('exam',null)"><div class="mode-icon">🕐</div><div class="mode-label">Modus 5</div><div class="mode-name">Prüfungssimulation</div><div class="mode-desc">Zeitlimit, gemischte Aufgaben, Korrektur am Schluss.</div><span class="mode-badge badge-new">Neu</span></div>
+      </div>
+      <hr class="divider"/>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <span style="font-size:0.8rem;color:var(--text3);">Direkt zu:</span>
+        <button class="btn btn-secondary" onclick="showPage('flashcards',null)">Karteikarten</button>
+        <button class="btn btn-secondary" onclick="showPage('matching',null)">Zuordnung</button>
+        <button class="btn btn-secondary" onclick="showPage('glossary',null)">Glossar</button>
+      </div>
+    </section>
+
+    <!-- CRASH COURSE -->
+    <section class="page" id="page-crash">
+      <div class="section-header"><div class="section-title">⚡ Crash Course<small>Folie für Folie — Note ~4.0</small></div></div>
+      <div class="crash-slide-wrap">
+        <div class="crash-dots" id="crash-dots"></div>
+        <div style="height:16px"></div>
+        <div id="crash-slide-container"></div>
+        <div class="crash-nav">
+          <button class="btn btn-secondary" id="crash-prev-btn" onclick="crashPrev()">← Zurück</button>
+          <span class="crash-nav-counter"><span id="crash-cur">1</span> / <span id="crash-total-slides">1</span></span>
+          <button class="btn btn-accent" id="crash-next-btn" onclick="crashNext()">Weiter →</button>
+        </div>
+        <div style="text-align:center;margin-top:16px">
+          <button class="btn btn-secondary" style="font-size:0.75rem" onclick="showPage('quiz',null)">Direkt zum Quiz →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STANDARD -->
+    <section class="page" id="page-standard">
+      <div class="section-header"><div class="section-title">📄 Standard Zusammenfassung<small>Strukturierter Überblick — Note ~5.0</small></div></div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:0%" id="standard-prog"></div></div>
+      <div class="progress-label"><span>Abgehakte Themen</span><span id="standard-prog-txt">0 / 0</span></div>
+      <div class="summary-grid" id="standard-grid"></div>
+    </section>
+
+    <!-- FULL -->
+    <section class="page" id="page-full">
+      <div class="section-header"><div class="section-title">📚 Vollständige Zusammenfassung<small>Alles im Detail — Ziel: Note 6.0</small></div></div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:0%" id="full-prog"></div></div>
+      <div class="progress-label"><span>Abgehakte Themen</span><span id="full-prog-txt">0 / 0</span></div>
+      <div class="summary-grid" id="full-grid"></div>
+    </section>
+
+    <!-- FLASHCARDS -->
+    <section class="page" id="page-flashcards">
+      <div class="section-header">
+        <div class="section-title">🃏 Karteikarten<small>Kannst du es oder nicht?</small></div>
+        <div class="section-actions"><button class="btn btn-secondary" onclick="initFlashcards()"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg>Neu mischen</button></div>
+      </div>
+      <div id="fc-main-wrap">
+        <div class="flashcard-wrap">
+          <div class="fc-status-row">
+            <span class="fc-status-item"><span class="fc-status-dot dot-green"></span><span id="fc-count-good">0</span> gelernt</span>
+            <span class="fc-status-item"><span class="fc-status-dot dot-red"></span><span id="fc-remaining">0</span> verbleibend</span>
+          </div>
+          <div class="flashcard-counter"><span id="fc-current">1</span> / <span id="fc-total">0</span></div>
+          <div class="flashcard" id="flashcard" onclick="flipCard()">
+            <div class="flashcard-inner">
+              <div class="flashcard-face fc-front"><div class="fc-label">Begriff</div><div class="fc-term" id="fc-term">–</div><div class="fc-hint">Klicken zum Umdrehen</div></div>
+              <div class="flashcard-face flashcard-back"><div class="fc-label">Erklärung</div><div class="fc-def" id="fc-def">–</div></div>
+            </div>
+          </div>
+          <div class="confidence-row" id="conf-row" style="display:none">
+            <button class="conf-btn again" onclick="rateCard('again')">🔁 Nochmals</button>
+            <button class="conf-btn good" onclick="rateCard('good')">✅ Weiss ich</button>
+          </div>
+          <div style="margin-top:8px"><button class="btn btn-secondary" style="font-size:0.78rem;padding:6px 14px" onclick="flipCard()">Umdrehen</button></div>
+        </div>
+      </div>
+      <div id="fc-done-wrap" style="display:none">
+        <div class="fc-done-screen"><div style="font-size:2.5rem;margin-bottom:12px">🎉</div><h3>Alle Karten gelernt!</h3><p>Gut gemacht!</p><button class="btn btn-accent" onclick="initFlashcards()">Von vorne beginnen</button></div>
+      </div>
+    </section>
+
+    <!-- MATCHING -->
+    <section class="page" id="page-matching">
+      <div class="section-header">
+        <div class="section-title">🔗 Zuordnung<small>Ziehen &amp; Ablegen</small></div>
+        <div class="section-actions"><button class="btn btn-accent" onclick="checkMatching()">✓ Überprüfen</button><button class="btn btn-secondary" onclick="resetMatching()">↺ Neu</button></div>
+      </div>
+      <div id="matching-result" class="match-result" style="display:none"></div>
+      <div class="matching-grid">
+        <div><div class="matching-col-label">Begriffe (ziehen)</div><div id="match-terms" style="display:flex;flex-direction:column;gap:8px"></div></div>
+        <div><div class="matching-col-label">Definitionen (ablegen)</div><div id="match-defs" style="display:flex;flex-direction:column;gap:8px"></div></div>
+      </div>
+      <div class="matching-actions"><button class="btn btn-accent" onclick="checkMatching()">✓ Antworten prüfen</button><button class="btn btn-secondary" onclick="resetMatching()">↺ Neu starten</button></div>
+    </section>
+
+    <!-- QUIZ -->
+    <section class="page" id="page-quiz">
+      <div class="section-header"><div class="section-title">❓ Quiz<small>Fragen werden zufällig gemischt</small></div></div>
+      <div id="quiz-setup">
+        <div style="margin-bottom:16px">
+          <div style="font-size:0.8rem;color:var(--text3);margin-bottom:8px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em">Schwierigkeit:</div>
+          <div class="quiz-diff-select">
+            <button class="diff-btn active-easy" onclick="setDifficulty('easy',this)">🟢 Leicht (~4.0)</button>
+            <button class="diff-btn" onclick="setDifficulty('medium',this)">🔵 Mittel (~5.0)</button>
+            <button class="diff-btn" onclick="setDifficulty('hard',this)">🔴 Schwer (~6.0)</button>
+          </div>
+        </div>
+        <button class="btn btn-accent" onclick="startQuiz()" style="margin-bottom:20px">Quiz starten →</button>
+        <div style="font-size:0.8rem;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px">Letzte Ergebnisse</div>
+        <div class="history-list" id="history-list"><div class="empty-state">Noch keine Versuche.</div></div>
+      </div>
+      <div id="quiz-run" style="display:none">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+          <div style="font-size:0.8rem;color:var(--text3)">Frage <span id="q-num">1</span> von <span id="q-total">0</span></div>
+          <button class="btn btn-secondary" onclick="abortQuiz()" style="font-size:0.75rem;padding:5px 12px">Abbrechen</button>
+        </div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" id="quiz-prog-bar" style="width:0%"></div></div>
+        <div style="margin-bottom:16px"></div>
+        <div class="quiz-q">
+          <div class="quiz-q-number" id="q-label"></div>
+          <div class="quiz-q-text" id="q-text"></div>
+          <div class="quiz-options" id="q-options"></div>
+          <div class="quiz-explain" id="q-explain"></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:16px">
+          <button class="btn btn-accent" id="quiz-next-btn" onclick="nextQuestion()" style="display:none">Nächste Frage →</button>
+        </div>
+      </div>
+      <div id="quiz-result" style="display:none">
+        <div class="quiz-result">
+          <div class="quiz-score-ring" id="result-ring"><div class="quiz-score-num" id="result-score"></div><div class="quiz-score-label">Richtig</div></div>
+          <div class="quiz-result-grade" id="result-grade"></div>
+          <div class="quiz-result-sub" id="result-sub"></div>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+            <button class="btn btn-accent" onclick="startQuiz()">Nochmal</button>
+            <button class="btn btn-secondary" onclick="showQuizSetup()">Schwierigkeit ändern</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXAM -->
+    <section class="page" id="page-exam">
+      <div class="section-header"><div class="section-title">🕐 Prüfungssimulation<small>Kein Feedback während — Korrektur erst am Schluss</small></div></div>
+      <div id="exam-setup-view">
+        <div class="exam-setup">
+          <h2>Bereit für die Simulation?</h2>
+          <p>Gemischte Aufgaben aus allen Schwierigkeitsstufen (Multiple Choice + Zuordnung). Kein Feedback während der Prüfung — erst am Schluss vollständige Korrektur.</p>
+          <div class="exam-meta">
+            <div class="exam-meta-item"><div class="exam-meta-val" id="exam-meta-questions">–</div><div class="exam-meta-label">Aufgaben</div></div>
+            <div class="exam-meta-item"><div class="exam-meta-val" id="exam-meta-time">–</div><div class="exam-meta-label">Minuten</div></div>
+            <div class="exam-meta-item"><div class="exam-meta-val">1–6</div><div class="exam-meta-label">Notenskala</div></div>
+          </div>
+          <button class="btn btn-accent" onclick="startExam()">Simulation starten →</button>
+        </div>
+      </div>
+      <div id="exam-run-view" style="display:none">
+        <div style="text-align:center;margin-bottom:16px">
+          <span class="exam-timer" id="exam-timer">–:––</span>
+          <div style="font-size:0.75rem;color:var(--text3);margin-top:4px">Aufgabe <span id="exam-q-num">1</span> von <span id="exam-q-total">0</span></div>
+        </div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" id="exam-prog-bar" style="width:0%"></div></div>
+        <div style="margin:14px 0"></div>
+        <div class="quiz-q">
+          <div class="quiz-q-number" id="exam-q-label"></div>
+          <div class="quiz-q-text" id="exam-q-text"></div>
+          <div id="exam-q-options" style="display:flex;flex-direction:column;gap:8px"></div>
+          <div id="exam-matching-wrap" style="display:none;margin-top:12px"></div>
+        </div>
+        <div style="margin-top:14px;text-align:right">
+          <button class="btn btn-accent" id="exam-next-btn" onclick="nextExamQuestion()" style="display:none">Weiter →</button>
+        </div>
+      </div>
+      <div id="exam-result-view" style="display:none">
+        <div class="quiz-result" style="margin-bottom:24px">
+          <div class="quiz-score-ring" id="exam-result-ring"><div class="quiz-score-num" id="exam-result-score"></div><div class="quiz-score-label">Richtig</div></div>
+          <div class="quiz-result-grade" id="exam-result-grade"></div>
+          <div class="quiz-result-sub" id="exam-result-sub"></div>
+          <button class="btn btn-accent" onclick="resetExam()">Nochmal versuchen</button>
+        </div>
+        <div style="font-family:'Lora',serif;font-size:1.15rem;font-weight:600;margin-bottom:12px">📋 Korrektur</div>
+        <div class="exam-correction-list" id="exam-correction-list"></div>
+      </div>
+    </section>
+
+    <!-- GLOSSARY -->
+    <section class="page" id="page-glossary">
+      <div class="section-header">
+        <div class="section-title">📖 Glossar<small>Alle Fachbegriffe erklärt</small></div>
+        <div class="section-actions"><input type="text" id="glossary-search" placeholder="Begriff suchen…" oninput="filterGlossary(this.value)" style="padding:7px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);color:var(--text);font-size:0.82rem;outline:none;width:180px"/></div>
+      </div>
+      <div class="glossary-grid" id="glossary-grid"></div>
+    </section>
+
+  </main>
+</div>
+</div>
+<button id="btt" onclick="window.scrollTo({top:0,behavior:'smooth'})"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg></button>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  CONTENT DATA — Emotionen & Motivation (Kapitel 4)
+// ═══════════════════════════════════════════════════
+
+const crashSlides = [
+  {
+    eyebrow: '4.1 — Emotion',
+    title: 'Was ist eine Emotion?',
+    bullets: [
+      '<strong>Emotion</strong> = körperliche Zustände + seelische Befindlichkeiten + Verhaltensbeeinflussung',
+      '<strong>Affekt</strong> = kurz & intensiv (z.B. Wutausbruch)',
+      '<strong>Stimmung</strong> = länger anhaltend (z.B. Traurigkeit)',
+      '<strong>Emotionaler Stil</strong> (Davidson): persönliche Häufigkeit bestimmter Gefühle',
+      '<strong>Emotionsregulation</strong> = Prozess, welche Emotionen wir haben, erleben und ausdrücken'
+    ]
+  },
+  {
+    eyebrow: '4.1 — Biologische Grundlagen',
+    title: 'Limbisches System & Gehirn',
+    bullets: [
+      '<strong>Limbisches System</strong> = Zentrum für Entstehung und Regulation von Emotionen',
+      '<strong>Amygdala</strong> = Steuerung und Auslösung von Emotionen, bewertet als lustvoll/unlustvoll',
+      '<strong>Hippocampus</strong> = Weiterleitung in das Gedächtnis',
+      '<strong>Serotonin</strong> = wird bei Glück/Freude ausgeschüttet',
+      'Alle Sinnesreize → limbisches System → emotionale Bewertung → Hypothalamus → körperliche Reaktionen'
+    ]
+  },
+  {
+    eyebrow: '4.1.2 — Funktionen',
+    title: 'Funktionen von Gefühlen',
+    bullets: [
+      '<strong>Regulationsfunktion</strong>: melden Ungleichgewicht im Körper (Hunger, Müdigkeit)',
+      '<strong>Selektionsfunktion</strong>: beeinflussen, was wahrgenommen wird',
+      '<strong>Motivationsfunktion</strong>: aktivieren und steuern Verhalten',
+      '<strong>Ausdrucksfunktion</strong>: Mimik, Gestik, Körpersprache',
+      '<strong>Wertungsfunktion</strong>: zeigen was wir mögen / ablehnen',
+      '<strong>Soziale Funktion</strong>: steuern sozialen Umgang und Beziehungen'
+    ]
+  },
+  {
+    eyebrow: '4.1.3 — Grundemotionen',
+    title: '6 Grundlegende Emotionen (Ekman)',
+    bullets: [
+      '<strong>Paul Ekman</strong>: 6 universelle Grundemotionen in allen Kulturen',
+      '😠 <strong>Wut</strong> · 🤢 <strong>Ekel</strong> · 😨 <strong>Angst</strong>',
+      '😊 <strong>Freude</strong> · 😢 <strong>Traurigkeit</strong> · 😲 <strong>Überraschung</strong>',
+      'Erkennbar an <strong>Gesichtsausdruck</strong> und Körperhaltung',
+      'Auslösende Situationen und Ausdrucksformen sind <strong>kulturspezifisch</strong>'
+    ]
+  },
+  {
+    eyebrow: '4.2 — Angst',
+    title: 'Begriff & Merkmale der Angst',
+    bullets: [
+      '<strong>Angst</strong> = bedrohliche, unangenehme Erlebnisweise mit physischen und psychischen Vorgängen',
+      'Bezieht sich auf <strong>reale oder vermeintlich reale</strong> Sachverhalte',
+      '<strong>Phobie</strong> = Angst vor spezifischen Situationen/Objekten/Tieren',
+      '<strong>Ängstlichkeit</strong> = Persönlichkeitsmerkmal, die Neigung zur Angst',
+      'Stress → Krise → Psychische Störung (fließende Übergänge)'
+    ]
+  },
+  {
+    eyebrow: '4.2 — Angst',
+    title: 'Funktionen & Folgen der Angst',
+    bullets: [
+      '<strong>Schutzfunktion</strong>: wichtigste Funktion — zeigt sich in Fluchtreaktionen',
+      '<strong>Aktivierungsfunktion</strong>: kann schöpferische Kraft sein, steigert Leistung',
+      '<strong>Steuerungsfunktion</strong>: steuert Verhalten durch Schuldgefühle/Konsequenzen',
+      '<strong>Folgen unangemessener Angst</strong>: Vermeidungsverhalten, Passivität, Lähmung',
+      '<strong>Psychosomatische Erkrankungen</strong>: Migräne, Magengeschwür, Asthma, Rückenschmerzen'
+    ]
+  },
+  {
+    eyebrow: '4.2.4 — Angstbewältigung',
+    title: 'Möglichkeiten der Angstbewältigung',
+    bullets: [
+      '<strong>Wahrnehmen</strong>: Angst zuerst bewusst wahrhaben',
+      '<strong>Sprechen</strong>: über die Angst reden',
+      '<strong>Konfrontation</strong>: bewusste Auseinandersetzung mit der Angstsituation',
+      '<strong>Progressive Muskelentspannung (PMR)</strong> nach Jacobson',
+      '<strong>Autogenes Training (AT)</strong> nach J.H. Schultz',
+      '<strong>Psychotherapeutische Behandlung</strong> bei starken Phobien'
+    ]
+  },
+  {
+    eyebrow: '4.3 — Motivation',
+    title: 'Begriff & Merkmale der Motivation',
+    bullets: [
+      '<strong>Motiv</strong> = von außen nicht erkennbarer Beweggrund, der Verhalten aktiviert',
+      '<strong>Motivation</strong> hat 4 Merkmale: Aktivierung · Richtung · Intensität · Ausdauer',
+      '<strong>Intrinsisch</strong>: Beweggrund liegt in der Person selbst',
+      '<strong>Extrinsisch</strong>: Beweggrund liegt außerhalb der Person',
+      '<strong>Volition</strong>: Bildung einer Handlungsintention und deren Umsetzung'
+    ]
+  },
+  {
+    eyebrow: '4.3 — Motivationstheorien',
+    title: 'Überblick: Motivationstheorien',
+    bullets: [
+      '<strong>Homöostatische Theorien</strong>: Abweichung vom Gleichgewicht → Aktivität zur Wiederherstellung',
+      '<strong>Anreiztheorien</strong>: Erwartungen motivieren Verhalten (z.B. Konditionierung)',
+      '<strong>Kognitive Theorien</strong>: sozialkognitive Theorie von Albert Bandura',
+      '<strong>Humanistische Theorien</strong>: personenzentrierte Theorie von Carl R. Rogers',
+      '<strong>Trieb/Instinkt</strong>: Freud (Psychoanalyse), Lorenz (Verhaltensforschung)'
+    ]
+  },
+  {
+    eyebrow: '4.4 — Aggression',
+    title: 'Begriff & Entstehung von Aggression',
+    bullets: [
+      '<strong>Aggression</strong> = absichtliche Schädigung von Organismen oder Gegenständen',
+      '<strong>Direkte Aggression</strong>: richtet sich gegen das Objekt selbst',
+      '<strong>Indirekte Aggression</strong>: richtet sich gegen Stellvertreter',
+      '<strong>Autoaggression</strong>: Selbstverletzung',
+      '<strong>Mobbing</strong>: gezielte psychische Zerstörung über längeren Zeitraum',
+      '<strong>Aggressivität</strong> = Persönlichkeitsmerkmal (Neigung zu aggressivem Verhalten)'
+    ]
+  },
+  {
+    eyebrow: '4.4 — Aggressionstheorien',
+    title: 'Theorien zur Entstehung von Aggression',
+    bullets: [
+      '<strong>Trieb-/Instinkttheorien</strong>: Lorenz — Aggression als Instinkt mit Rangordnungsfunktion',
+      '<strong>Frustrations-Aggressions-These</strong> (Dollard): Frustration kann Aggression auslösen',
+      '<strong>Lerntheorien</strong>: Aggression durch Nachahmung von Modellen erlernt',
+      '<strong>Kognitive Theorien</strong>: kognitive Schemata wie „Wer mir dumm kommt, dem haue ich eine rein"',
+      '<strong>Humanistische Theorien</strong>: Aggression entsteht bei Behinderung der Selbstentfaltung'
+    ]
+  }
+];
+
+const standardCards = [
+  {
+    emoji: '🧠',
+    title: 'Emotion — Begriff & Grundlagen',
+    meta: '~4 Min.',
+    bodyHtml: `
+      <p>Emotionen umfassen <strong>körperliche Zustände</strong>, <strong>seelische Befindlichkeiten</strong> und <strong>beeinflussen das Verhalten</strong>. Sie äußern sich in organischen Veränderungen (Herzklopfen, Schwitzen, Zittern) und psychischen Vorgängen.</p>
+      <div class="two-col">
+        <div class="info-box blue">📌 <strong>Affekt</strong><br/>Kurz & intensiv, geringe Verhaltenstendenz. Beispiel: Wutausbruch</div>
+        <div class="info-box amber">📌 <strong>Stimmung</strong><br/>Länger anhaltend. Beispiel: anhaltende Traurigkeit</div>
+      </div>
+      <p>Nach James A. Russell lassen sich Gefühle in zwei Dimensionen einordnen: <strong>intensiv – schwach</strong> und <strong>angenehm – unangenehm</strong>.</p>
+      <div class="info-box green">✅ <strong>Definition Emotion</strong><br/>Subjektive Erlebensweisen (Ich-Zustände), die sich in körperlichen Veränderungen und psychischen Vorgängen äußern und das Verhalten beeinflussen.</div>`
+  },
+  {
+    emoji: '🔬',
+    title: 'Biologische Grundlagen',
+    meta: '~3 Min.',
+    bodyHtml: `
+      <p>Das <strong>limbische System</strong> ist das zentrale Gehirnareal für Gefühle. Es verbindet Stammhirn und Großhirnrinde und beeinflusst das Zentralnervensystem, vegetative Nervensystem und die Hormonachse.</p>
+      <table class="mini-table">
+        <tr><th>Struktur</th><th>Funktion</th></tr>
+        <tr><td><strong>Amygdala</strong></td><td>Steuerung & Auslösung von Emotionen; bewertet als lustvoll oder unlustvoll</td></tr>
+        <tr><td><strong>Hippocampus</strong></td><td>Weiterleitung ins Gedächtnis; räumliche Orientierung</td></tr>
+        <tr><td><strong>Hypothalamus</strong></td><td>Löst körperliche Reaktionen aus (Blutdruck, Herzfrequenz)</td></tr>
+      </table>
+      <div class="info-box blue">💊 <strong>Serotonin</strong>: Bei Glück/Freude ausgeschüttet — Teil eines „Cocktails" von Glücksstoffen</div>`
+  },
+  {
+    emoji: '📋',
+    title: 'Funktionen von Gefühlen',
+    meta: '~3 Min.',
+    bodyHtml: `
+      <p>Emotionen erfüllen sechs wesentliche Funktionen im menschlichen Leben:</p>
+      <table class="mini-table">
+        <tr><th>Funktion</th><th>Erklärung</th></tr>
+        <tr><td><strong>Regulation</strong></td><td>Melden körperliche Ungleichgewichte (Hunger, Müdigkeit)</td></tr>
+        <tr><td><strong>Selektion</strong></td><td>Beeinflussen die Wahrnehmung</td></tr>
+        <tr><td><strong>Motivation</strong></td><td>Aktivieren und steuern Verhalten</td></tr>
+        <tr><td><strong>Ausdruck</strong></td><td>Mimik, Gestik, Körpersprache</td></tr>
+        <tr><td><strong>Wertung</strong></td><td>Zeigen was wir mögen/ablehnen</td></tr>
+        <tr><td><strong>Sozial</strong></td><td>Steuern sozialen Umgang und Beziehungen</td></tr>
+      </table>`
+  },
+  {
+    emoji: '😨',
+    title: 'Angst — Begriff, Funktionen & Folgen',
+    meta: '~5 Min.',
+    bodyHtml: `
+      <p>Angst ist eine bedrohliche, unangenehme Erlebnisweise, verbunden mit physiologischen und psychischen Vorgängen. Sie bezieht sich auf <strong>reale oder vermeintlich reale</strong> Bedrohungen.</p>
+      <div class="two-col">
+        <div class="info-box green"><strong>Funktionen der Angst</strong><br/>• Schutzfunktion (Flucht)<br/>• Aktivierungsfunktion (Leistung steigern)<br/>• Steuerungsfunktion (soziales Verhalten)</div>
+        <div class="info-box red"><strong>Folgen unangemessener Angst</strong><br/>• Vermeidungsverhalten<br/>• Passivität & Lähmung<br/>• Psychosomatische Erkrankungen</div>
+      </div>
+      <div class="info-box amber">⚠️ <strong>Phobie</strong>: Angst vor spezifischen Situationen/Objekten/Tieren — Therapie notwendig</div>`
+  },
+  {
+    emoji: '💪',
+    title: 'Motivation — Begriff & Theorien',
+    meta: '~4 Min.',
+    bodyHtml: `
+      <p>Motivation ist der Prozess, durch den ein Organismus in Bewegung gesetzt und auf ein Ziel hin gesteuert wird. Ein <strong>Motiv</strong> ist der von außen nicht erkennbare Beweggrund.</p>
+      <div class="two-col">
+        <div class="info-box blue">🔵 <strong>Intrinsisch</strong><br/>Beweggrund in der Person selbst (Interesse, Freude an der Sache)</div>
+        <div class="info-box amber">🟡 <strong>Extrinsisch</strong><br/>Beweggrund außerhalb der Person (Belohnung, Noten, Druck)</div>
+      </div>
+      <p>Die <strong>4 Merkmale der Motivation</strong>: Aktivierung · Richtung · Intensität · Ausdauer</p>`
+  },
+  {
+    emoji: '😤',
+    title: 'Aggression — Begriff & Theorien',
+    meta: '~4 Min.',
+    bodyHtml: `
+      <p>Aggression ist die absichtliche Schädigung von Organismen oder Gegenständen. Sie kann direkt, indirekt oder als Autoaggression auftreten.</p>
+      <div class="info-box purple">🔍 <strong>Mobbing</strong>: Über längeren Zeitraum gezielte psychische Zerstörung von Menschen</div>
+      <table class="mini-table">
+        <tr><th>Theorie</th><th>Kern</th></tr>
+        <tr><td>Instinkt (Lorenz)</td><td>Aggression als natürlicher Instinkt</td></tr>
+        <tr><td>Frustrations-Aggressions-These</td><td>Frustration kann → Aggression auslösen</td></tr>
+        <tr><td>Lerntheorien</td><td>Aggression durch Modelllernen erworben</td></tr>
+        <tr><td>Kognitive Theorien</td><td>Aggressive kognitive Schemata im Gedächtnis</td></tr>
+      </table>`
+  }
+];
+
+const fullCards = [
+  {
+    emoji: '🧠',
+    title: '4.1 — Emotion als Befindlichkeit',
+    meta: '~6 Min.',
+    bodyHtml: `
+      <p>Psychische Kräfte sind <strong>Antriebsformen</strong>, die Erleben und Verhalten aktivieren und steuern — dazu gehören Gefühle, Triebe und Bedürfnisse. Es geht um <strong>Befindlichkeit</strong> (was löst etwas aus?) und <strong>Aktivwerden</strong> (wie reagieren Menschen?).</p>
+      <div class="info-box blue">📘 <strong>Definition Emotion</strong><br/>Emotionen sind subjektive Erlebensweisen (Ich-Zustände), die sich in körperlichen Veränderungen und psychischen Vorgängen äußern und das Verhalten eines Menschen beeinflussen.</div>
+      <p>Emotionen haben drei Komponenten:</p>
+      <table class="mini-table">
+        <tr><th>Komponente</th><th>Beispiele</th></tr>
+        <tr><td><strong>Organisch</strong></td><td>Herzrasen, Schwitzen, Zittern, Muskelanspannung, Durchfall vor Prüfungen</td></tr>
+        <tr><td><strong>Psychisch</strong></td><td>Herausgerissensein aus dem Gleichgewicht, veränderte Wahrnehmung, Wohl-/Unwohlsein</td></tr>
+        <tr><td><strong>Verhalten</strong></td><td>Annäherungs- oder Vermeidungsverhalten, Aktivität oder Passivität</td></tr>
+      </table>
+      <div class="two-col">
+        <div class="info-box amber">⚡ <strong>Affekt</strong><br/>Kurz und intensiv, geringere Verhaltenstendenz. Bsp: Wutausbruch</div>
+        <div class="info-box purple">🌙 <strong>Stimmung</strong><br/>Länger anhaltend (nach Sokolowski). Bsp: anhaltende Traurigkeit</div>
+      </div>
+      <p><strong>James A. Russell (1980)</strong>: Dimensionsorientiertes Konzept — Gefühle nach Intensität (intensiv–schwach) und Qualität (angenehm–unangenehm) einordbar. Beispiele: erregt, glücklich, entspannt, müde, traurig, ärgerlich.</p>
+      <p><strong>Richard Davidson</strong> (Neuropsychologe): Spricht von einem <em>emotionalen Stil</em> — die persönliche Art, mit welcher Häufigkeit bestimmte Emotionen auftreten.</p>
+      <blockquote>„Wir sind zuerst und vor allem emotionale Wesen, selbst dann, wenn wir glauben, völlig rational und sachlich an eine Sache heranzugehen." (Ernst 2013)</blockquote>`
+  },
+  {
+    emoji: '🔬',
+    title: '4.1.1 — Biologische Grundlagen',
+    meta: '~5 Min.',
+    bodyHtml: `
+      <p>Das <strong>limbische System</strong> verbindet Stammhirn und Großhirnrinde und ist zuständig für Entstehung und Regulation unserer Emotionen. Es beeinflusst das Zentralnervensystem, das vegetative Nervensystem sowie die Hormonachse.</p>
+      <table class="mini-table">
+        <tr><th>Struktur</th><th>Herkunft des Namens</th><th>Funktion</th></tr>
+        <tr><td><strong>Amygdala</strong></td><td>griech. Mandel</td><td>Steuerung/Auslösung von Emotionen; Einteilung in lustvoll/unlustvoll</td></tr>
+        <tr><td><strong>Hippocampus</strong></td><td>griech. Seepferd</td><td>Weiterleitung ins Gedächtnis; räumliche Orientierung; emotionale Prozesse</td></tr>
+        <tr><td><strong>Hypothalamus</strong></td><td>–</td><td>Löst über Nervenbahnen körperliche Reaktionen aus</td></tr>
+      </table>
+      <p><strong>Ablauf am Beispiel «Schlange»:</strong></p>
+      <div class="info-box blue">1. Äußerer Reiz (Schlange) → Großhirnrinde erkennt Reiz → Limbisches System bewertet emotional → Hypothalamus → körperliche Reaktionen → Stirnlappen analysiert → „Keine Gefahr, nur Blindschleiche!"</div>
+      <p>Bei Glück und Freude wird u.a. <strong>Serotonin</strong> ausgeschüttet — nicht nur ein einziges „Glückshormon", sondern ein ganzer Cocktail chemischer Substanzen.</p>`
+  },
+  {
+    emoji: '📋',
+    title: '4.1.2 — Funktionen von Gefühlen',
+    meta: '~4 Min.',
+    bodyHtml: `
+      <p>Emotionen erfüllen wichtige Funktionen und sind unabdingbar für das zwischenmenschliche Zusammensein:</p>
+      <table class="mini-table">
+        <tr><th>Funktion</th><th>Beschreibung & Beispiel</th></tr>
+        <tr><td><strong>Regulation</strong></td><td>Melden Ungleichgewichte: Hunger → Essen suchen; Müdigkeit → schlafen</td></tr>
+        <tr><td><strong>Selektion</strong></td><td>Beeinflussen, was und wie Reize wahrgenommen werden</td></tr>
+        <tr><td><strong>Motivation</strong></td><td>Aktivieren und steuern Verhalten, setzen es in Gang</td></tr>
+        <tr><td><strong>Ausdruck</strong></td><td>Mimik, Gestik, Körpersprache, Tonfall — teilen anderen mit, was wir fühlen</td></tr>
+        <tr><td><strong>Wertung</strong></td><td>Zeigen, was wir schätzen, mögen, vorziehen oder ablehnen</td></tr>
+        <tr><td><strong>Sozial</strong></td><td>Steuern sozialen Umgang; Liebe, Neid, Eifersucht regulieren das Miteinander</td></tr>
+      </table>
+      <blockquote>„Wer wir sind und was wir tun, bestimmen wesentlich unsere Gefühle." (Newen/Zinck, 2008)</blockquote>`
+  },
+  {
+    emoji: '😊',
+    title: '4.1.3 — Grundlegende Emotionen',
+    meta: '~3 Min.',
+    bodyHtml: `
+      <p>Nach <strong>Carroll E. Izard</strong> gibt es grundlegende Gefühle, die: in jeder Kultur existieren, an neurale Prozesse gebunden sind, gleiche biologische Rückmeldungsmuster verwenden und immer gleiche Veränderungen auslösen.</p>
+      <p><strong>Paul Ekman</strong> identifiziert 6 universelle Grundemotionen, erkennbar an Gesichtsausdruck und Körperhaltung:</p>
+      <div class="tag-row">
+        <span class="tag red">😠 Wut</span><span class="tag">🤢 Ekel</span><span class="tag red">😨 Angst</span>
+        <span class="tag green">😊 Freude</span><span class="tag blue">😢 Traurigkeit</span><span class="tag">😲 Überraschung</span>
+      </div>
+      <div class="info-box amber">🌍 <strong>Kulturspezifik</strong>: Auslösende Situationen, Darstellung und das Gefühl selbst sind kulturell geprägt. In asiatischen Ländern ist Lachen Ausdruck von Glück; in der westlichen Welt gilt es als Höflichkeit.</div>
+      <p>Forscher gehen davon aus, dass bestimmte Ängste seit Urzeiten im genetischen Code des Menschen verankert sind, da sie eine lebenserhaltende Funktion besitzen.</p>`
+  },
+  {
+    emoji: '😨',
+    title: '4.2 — Angst: Begriff & Funktionen',
+    meta: '~6 Min.',
+    bodyHtml: `
+      <p>Angst ist eine bedrohliche, bedrückende und unangenehme Erlebnisweise, verbunden mit physiologischen und psychischen Vorgängen. Sie kann sich auf <strong>reale oder vermeintlich reale</strong> Bedrohungen beziehen.</p>
+      <div class="info-box blue">📘 <strong>Wichtige Unterscheidungen</strong><br/>• <strong>Ängstlichkeit</strong> = Persönlichkeitsmerkmal, Neigung zur Angst<br/>• <strong>Phobie</strong> = Angst auf spezifische Situationen/Objekte/Tiere bezogen<br/>• Stress → Krise → Psychische Störung (fließende Übergänge)</div>
+      <p><strong>Körperliche Anzeichen:</strong> Schweißabsonderung, Atembeschleunigung, Herzklopfen, Magendruck, Zittern, Muskelanspannung.</p>
+      <p><strong>Funktionen der Angst:</strong></p>
+      <table class="mini-table">
+        <tr><th>Funktion</th><th>Erklärung</th></tr>
+        <tr><td><strong>Schutzfunktion</strong></td><td>Wichtigste Funktion — äußert sich in Flucht-/Schutzreaktionen</td></tr>
+        <tr><td><strong>Aktivierungsfunktion</strong></td><td>Kann schöpferische Kraft sein und Leistung steigern (Lampenfieber)</td></tr>
+        <tr><td><strong>Steuerungsfunktion</strong></td><td>Steuert Verhalten durch Angst vor Schuldgefühlen / negativen Konsequenzen</td></tr>
+      </table>`
+  },
+  {
+    emoji: '⚠️',
+    title: '4.2.3 — Folgen unangemessener Ängste',
+    meta: '~4 Min.',
+    bodyHtml: `
+      <p>Unangemessene Angst schränkt Menschen in Denken, Erleben und Verhalten ein:</p>
+      <div class="info-box red">⛔ <strong>Vermeidungsverhalten</strong>: Angstauslösende Personen/Situationen werden gemieden → Probleme werden nicht gelöst, sozialer Rückzug</div>
+      <div class="info-box red">⛔ <strong>Passivität & Lähmung</strong>: Schauspieler vergisst Texte durch Lampenfieber; Schüler versagt in Prüfungen durch Prüfungsangst</div>
+      <p><strong>Psychosomatische Erkrankungen</strong> als Folge längerer Angst:</p>
+      <div class="tag-row">
+        <span class="tag">Migräne</span><span class="tag">Magengeschwür</span><span class="tag">Asthma</span>
+        <span class="tag">Rückenschmerzen</span><span class="tag">Hautkrankheiten</span><span class="tag">Blutdruckprobleme</span>
+      </div>
+      <div class="info-box purple">📌 Angst kann sowohl eine <strong>psychische Störung selbst</strong> sein als auch <strong>Ursache</strong> für psychische Störungen.</div>`
+  },
+  {
+    emoji: '🧘',
+    title: '4.2.4 — Bewältigung von Angst',
+    meta: '~4 Min.',
+    bodyHtml: `
+      <p>Angst kann auf verschiedene Weisen bewältigt werden — von Selbsthilfe bis zur Therapie:</p>
+      <table class="mini-table">
+        <tr><th>Methode</th><th>Beschreibung</th></tr>
+        <tr><td><strong>Wahrnehmen</strong></td><td>Angst bewusst wahrhaben und benennen</td></tr>
+        <tr><td><strong>Sprechen</strong></td><td>Über die Angst reden</td></tr>
+        <tr><td><strong>Konfrontation</strong></td><td>Bewusste Auseinandersetzung mit Angstsituation (Stufenweise Annäherung bei Phobien)</td></tr>
+        <tr><td><strong>PMR</strong></td><td>Progressive Muskelentspannung (nach Jacobson)</td></tr>
+        <tr><td><strong>Autogenes Training</strong></td><td>Nach J.H. Schultz (1884–1970) — Selbstsuggestion und Entspannung</td></tr>
+        <tr><td><strong>Biofeedback</strong></td><td>Körpersignale bewusst wahrnehmen und regulieren</td></tr>
+        <tr><td><strong>Psychotherapie</strong></td><td>Notwendig bei starken Ängsten und Phobien</td></tr>
+      </table>
+      <div class="example-block"><strong>Beispiel Konfrontation:</strong> Jemand mit Höhenangst beginnt mit kleinen Hügeln, steigt dann auf einen Turm. Er bleibt, bis die Panik nachlässt. Er spürt: „Ich habe es geschafft!"</div>`
+  },
+  {
+    emoji: '🎯',
+    title: '4.3 — Motivation: Begriff & Merkmale',
+    meta: '~5 Min.',
+    bodyHtml: `
+      <p>Die Psychologie fragt, warum Menschen sich in einer Situation auf eine bestimmte Weise verhalten. Hinter dem Verhalten stehen <strong>Motive</strong> — von außen nicht erkennbare Beweggründe.</p>
+      <div class="info-box blue">📘 <strong>Motiv</strong> = von außen nicht erkennbarer Beweggrund, der menschliches Verhalten aktiviert und auf ein Ziel hin steuert.</div>
+      <p><strong>4 Merkmale der Motivation:</strong></p>
+      <table class="mini-table">
+        <tr><th>Merkmal</th><th>Bedeutung</th></tr>
+        <tr><td><strong>Aktivierung</strong></td><td>Aktivität wird in Gang gesetzt und aufrechterhalten</td></tr>
+        <tr><td><strong>Richtung</strong></td><td>Zielgerichtetes Verhalten auf ein bestimmtes Ziel hin</td></tr>
+        <tr><td><strong>Intensität</strong></td><td>Wie stark/gründlich eine Aktivität ausgeführt wird</td></tr>
+        <tr><td><strong>Ausdauer</strong></td><td>Verhalten wird trotz Schwierigkeiten aufrechterhalten</td></tr>
+      </table>
+      <div class="two-col">
+        <div class="info-box green">🔵 <strong>Intrinsisch</strong><br/>Beweggrund in der Person selbst — Interesse, Freude, innere Überzeugung</div>
+        <div class="info-box amber">🟡 <strong>Extrinsisch</strong><br/>Beweggrund außerhalb — Belohnung, Noten, Anerkennung, Druck</div>
+      </div>
+      <p><strong>Volition</strong> (jüngere Psychologie): Bildung einer Handlungsintention — Planung + tatsächliches Handeln.</p>
+      <blockquote>„Dasselbe psychische Vorgang hat sowohl eine Befindlichkeitsseite als auch eine Antriebs- bzw. Zielseite." (Nolting/Paulus, 2015)</blockquote>`
+  },
+  {
+    emoji: '📊',
+    title: '4.3 — Motivationstheorien im Überblick',
+    meta: '~5 Min.',
+    bodyHtml: `
+      <table class="mini-table">
+        <tr><th>Theoriegruppe</th><th>Kern</th><th>Vertreter</th></tr>
+        <tr><td><strong>Homöostatisch</strong></td><td>Abweichung vom Gleichgewicht → Aktivität zur Wiederherstellung</td><td>–</td></tr>
+        <tr><td><strong>Anreiztheorien</strong></td><td>Erwartungen motivieren Verhalten (Konditionierung)</td><td>Pawlow, Skinner</td></tr>
+        <tr><td><strong>Kognitive Theorien</strong></td><td>Sozialkognitive Prozesse steuern Motivation</td><td>Albert Bandura</td></tr>
+        <tr><td><strong>Humanistische Theorien</strong></td><td>Streben nach psychischem Wachstum und Entfaltung</td><td>Carl R. Rogers</td></tr>
+        <tr><td><strong>Trieb-/Instinkttheorien</strong></td><td>Angeborene biologische Triebe steuern Verhalten</td><td>Freud, Lorenz</td></tr>
+      </table>
+      <div class="info-box amber">📌 <strong>Trieb</strong> = physischer und psychischer Mangelzustand (Hunger, Durst, Liebe)<br/><strong>Bedürfnis</strong> = angeborene Energie auf ein Ziel hin</div>
+      <p><strong>Psychoanalyse (Freud)</strong>: Mangelnde Triebbefriedigung → Triebspannung → Streben nach Befriedigung.</p>
+      <p><strong>Verhaltensforschung (Lorenz)</strong>: Angeborene Auslösemechanismen (AAM) reagieren auf Schlüsselreize.</p>`
+  },
+  {
+    emoji: '😤',
+    title: '4.4 — Aggression: Begriff & Formen',
+    meta: '~4 Min.',
+    bodyHtml: `
+      <p>Aggression wird meist negativ verstanden: als absichtliche Schädigung.</p>
+      <div class="info-box blue">📘 <strong>Definition</strong><br/>Aggression = alle Verhaltensweisen, die eine direkte oder indirekte absichtliche Schädigung von Organismen und/oder Gegenständen beabsichtigen.</div>
+      <table class="mini-table">
+        <tr><th>Form</th><th>Erklärung</th></tr>
+        <tr><td><strong>Direkte Aggression</strong></td><td>Richtet sich gegen das Objekt selbst (Fritz schlägt Hans)</td></tr>
+        <tr><td><strong>Indirekte Aggression</strong></td><td>Richtet sich gegen Stellvertreter (Fritz ärgert Hans' Schwester)</td></tr>
+        <tr><td><strong>Autoaggression</strong></td><td>Selbstverletzungen zufügen</td></tr>
+        <tr><td><strong>Mobbing</strong></td><td>Gezielte psychische Zerstörung über längeren Zeitraum</td></tr>
+      </table>
+      <div class="info-box purple">⚠️ <strong>Aggressivität</strong> = Persönlichkeitsmerkmal (Neigung zu aggressivem Verhalten) — nicht dasselbe wie Aggression als Handlung!</div>`
+  },
+  {
+    emoji: '🔍',
+    title: '4.4.2 — Theorien zur Entstehung von Aggression',
+    meta: '~6 Min.',
+    bodyHtml: `
+      <table class="mini-table">
+        <tr><th>Theorie</th><th>Kernaussage</th></tr>
+        <tr><td><strong>Instinkt (Lorenz)</strong></td><td>Aggression ist instinktuartig; wichtig für Rangordnung; sorgt für Auswahl der Stärksten</td></tr>
+        <tr><td><strong>Frustrations-Aggressions-These (Dollard)</strong></td><td>Frustration (Hinderung bei einer Handlung / Nichterfüllung von Erwartungen) kann Aggression hervorrufen — aber muss nicht!</td></tr>
+        <tr><td><strong>Lerntheorien</strong></td><td>Aggression durch Nachahmung von Modellen gelernt; verstärkt durch Bestätigung</td></tr>
+        <tr><td><strong>Kognitive Theorien</strong></td><td>Aggressive kognitive Schemata im Gedächtnis: „Wer mir dumm kommt, dem haue ich eine rein!"</td></tr>
+        <tr><td><strong>Humanistisch (Rogers)</strong></td><td>Aggression entsteht bei Behinderung der Selbstentfaltung und Unabhängigkeit</td></tr>
+        <tr><td><strong>Systemische Theorien</strong></td><td>Aggressionen entstehen in wechselseitigen Beziehungen</td></tr>
+      </table>
+      <div class="info-box amber">⚠️ <strong>Zur Frustrations-Aggressions-These</strong>: Nicht jede Frustration führt zu Aggression! Alternativen: Rückzug, Depression, Akzeptanz.</div>
+      <div class="example-block"><strong>Beispiel kognitive Theorie:</strong> „Prügel haben noch niemandem geschadet!" — dieses gespeicherte Schema steuert dann das Verhalten in Konfliktsituationen.</div>`
+  }
+];
+
+const flashcardsData = [
+  { term: 'Emotion', def: 'Subjektive Erlebensweise (Ich-Zustand), die sich in körperlichen Veränderungen und psychischen Vorgängen äußert und das Verhalten beeinflusst.' },
+  { term: 'Affekt', def: 'Kurzer und intensiver Emotionszustand mit geringerer Verhaltenstendenz. Beispiel: Wutausbruch.' },
+  { term: 'Stimmung', def: 'Länger anhaltender Emotionszustand mit geringerer Intensität. Beispiel: anhaltende Traurigkeit.' },
+  { term: 'Limbisches System', def: 'Gehirnbereich, der Stammhirn und Großhirnrinde verbindet. Zuständig für Entstehung und Regulation von Emotionen.' },
+  { term: 'Amygdala', def: 'Teil des limbischen Systems (griech. Mandel). Steuerung und Auslösung von Emotionen; teilt Emotionen in lustvoll/angenehm und unlustvoll/unangenehm ein.' },
+  { term: 'Hippocampus', def: 'Teil des limbischen Systems. Leitet Emotionen ins Gedächtnis, spielt Rolle bei Gedächtnisvorgängen, räumlicher Orientierung und emotionalen Prozessen.' },
+  { term: 'Emotionaler Stil', def: 'Begriff von Richard Davidson: die persönliche Art und Weise, mit welcher Häufigkeit und Wahrscheinlichkeit bestimmte Emotionen und Stimmungen auftreten.' },
+  { term: 'Emotionsregulation', def: 'Prozess, welche Emotionen wir haben, wie wir sie erleben und wie wir sie ausdrücken.' },
+  { term: '6 Grundemotionen (Ekman)', def: 'Wut, Ekel, Angst, Freude, Traurigkeit, Überraschung — universell in allen Kulturen, erkennbar an Gesichtsausdruck und Körperhaltung.' },
+  { term: 'Angst', def: 'Bedrohliche, unangenehme Erlebnisweise, die mit physiologischen und psychischen Vorgängen verbunden ist und das Verhalten beeinflusst. Bezieht sich auf reale oder vermeintlich reale Bedrohungen.' },
+  { term: 'Ängstlichkeit', def: 'Persönlichkeitsmerkmal — die Neigung einer Person, häufig Angst zu erleben.' },
+  { term: 'Phobie', def: 'Angst, die sich auf spezifische Situationen, Objekte oder Tiere bezieht (z.B. Aufzugfahren, Spinnen).' },
+  { term: 'Progressive Muskelentspannung (PMR)', def: 'Entspannungstechnik nach Jacobson — durch systematische An- und Entspannung von Muskelgruppen wird Entspannung erreicht.' },
+  { term: 'Autogenes Training (AT)', def: 'Entspannungstechnik nach J.H. Schultz (1884–1970) — Selbstsuggestion zur Entspannung und Stressbewältigung.' },
+  { term: 'Motiv', def: 'Von außen nicht erkennbarer Beweggrund, der menschliches Verhalten aktiviert und auf ein Ziel hin steuert.' },
+  { term: 'Motivation', def: 'Prozess, durch den ein Organismus in Bewegung gesetzt und auf ein Ziel hin gesteuert wird. Merkmale: Aktivierung, Richtung, Intensität, Ausdauer.' },
+  { term: 'Intrinsische Motivation', def: 'Der Beweggrund für das Verhalten liegt in der Person selbst — z.B. Freude, Interesse, innere Überzeugung.' },
+  { term: 'Extrinsische Motivation', def: 'Der Beweggrund liegt außerhalb der Person — z.B. Belohnung, Noten, Anerkennung, Druck.' },
+  { term: 'Volition', def: 'Willenshandlung: Bildung einer Handlungsintention, die Planung und das tatsächliche Handeln umfasst.' },
+  { term: 'Aggression', def: 'Alle Verhaltensweisen, die eine direkte oder indirekte absichtliche Schädigung von Organismen und/oder Gegenständen beabsichtigen.' },
+  { term: 'Mobbing', def: 'Über längeren Zeitraum konsequent betriebene psychische Zerstörung von Menschen (z.B. Mitschüler, Kollegen).' },
+  { term: 'Frustrations-Aggressions-These', def: 'These von Dollard: Frustration (Hinderung einer Handlung oder Nichterfüllung von Erwartungen) kann, muss aber nicht, zu Aggression führen.' },
+  { term: 'Aggressivität', def: 'Persönlichkeitsmerkmal — die Neigung einer Person, aggressiv zu reagieren.' },
+];
+
+const matchingData = [
+  { term: 'Amygdala', def: 'Steuerung und Auslösung von Emotionen im limbischen System' },
+  { term: 'Hippocampus', def: 'Weiterleitung von Emotionen ins Gedächtnis' },
+  { term: 'Affekt', def: 'Kurzer und intensiver Emotionszustand' },
+  { term: 'Phobie', def: 'Angst vor spezifischen Situationen oder Objekten' },
+  { term: 'Intrinsische Motivation', def: 'Beweggrund liegt in der Person selbst' },
+  { term: 'Mobbing', def: 'Gezielte psychische Zerstörung über längeren Zeitraum' },
+  { term: 'Volition', def: 'Bildung einer Handlungsintention und deren Umsetzung' },
+  { term: 'Frustrations-Aggressions-These', def: 'Frustration kann, muss aber nicht, zu Aggression führen' },
+];
+
+const allQuizQuestions = {
+  easy: [
+    { q: 'Was ist eine Emotion?', opts: ['Subjektive Erlebensweise, die Körper, Seele und Verhalten umfasst', 'Nur eine körperliche Reaktion wie Herzrasen', 'Ein Persönlichkeitsmerkmal, das angeboren ist', 'Ausschließlich ein Ausdruck in Mimik und Gestik'], correct: 0, topic: 'Emotionen', explain: 'Emotionen umfassen alle drei Komponenten: körperliche Zustände, seelische Befindlichkeiten und Verhaltensbeeinflussung.' },
+    { q: 'Welche der folgenden ist KEINE der 6 Grundemotionen nach Paul Ekman?', opts: ['Liebe', 'Ekel', 'Freude', 'Überraschung'], correct: 0, topic: 'Grundemotionen', explain: 'Ekmans 6 Grundemotionen sind: Wut, Ekel, Angst, Freude, Traurigkeit, Überraschung. Liebe gehört nicht dazu.' },
+    { q: 'Was ist der Unterschied zwischen Affekt und Stimmung?', opts: ['Affekt ist kurz & intensiv, Stimmung dauert länger an', 'Affekt ist positiv, Stimmung ist negativ', 'Stimmung ist intensiver als Affekt', 'Kein wesentlicher Unterschied'], correct: 0, topic: 'Affekt & Stimmung', explain: 'Nach Sokolowski: Affekte sind kurze, intensive Emotionszustände; Stimmungen dauern länger an.' },
+    { q: 'Welches Gehirnareal ist das Zentrum zur Steuerung und Auslösung von Emotionen?', opts: ['Amygdala', 'Hippocampus', 'Hypothalamus', 'Großhirnrinde'], correct: 0, topic: 'Biologische Grundlagen', explain: 'Die Amygdala (Mandelkern) ist das Zentrum zur Steuerung und Auslösung von Emotionen im limbischen System.' },
+    { q: 'Was versteht man unter intrinsischer Motivation?', opts: ['Der Beweggrund liegt in der Person selbst', 'Der Beweggrund liegt in äußeren Belohnungen', 'Die Motivation ist durch Angst bedingt', 'Die Motivation hängt von anderen Personen ab'], correct: 0, topic: 'Motivation', explain: 'Intrinsisch = von innen kommend. Der Beweggrund (z.B. Interesse, Freude) liegt in der Person selbst.' },
+    { q: 'Was ist Ängstlichkeit?', opts: ['Ein Persönlichkeitsmerkmal — die Neigung zu Angst', 'Eine spezifische Angst vor Situationen', 'Eine Form der Phobie', 'Ein vorübergehender Emotionszustand'], correct: 0, topic: 'Angst', explain: 'Ängstlichkeit ist ein Persönlichkeitsmerkmal und bezeichnet die Neigung einer Person, häufig Angst zu erleben.' },
+  ],
+  medium: [
+    { q: 'Welche Funktion hat die Amygdala im Verarbeitungsprozess von Emotionen?', opts: ['Sie teilt Emotionen in lustvoll/angenehm und unlustvoll/unangenehm ein', 'Sie leitet Emotionen direkt ins Langzeitgedächtnis', 'Sie unterdrückt körperliche Reaktionen auf Emotionen', 'Sie ist zuständig für die sprachliche Verarbeitung von Gefühlen'], correct: 0, topic: 'Biologische Grundlagen', explain: 'Die Amygdala bewertet Sinnesreize emotional — angenehm oder unangenehm — bevor der Hippocampus sie ins Gedächtnis leitet.' },
+    { q: 'Was beschreibt die Frustrations-Aggressions-These?', opts: ['Frustration kann, muss aber nicht, zu Aggression führen', 'Jede Frustration führt zwingend zu Aggression', 'Aggression führt immer zu Frustration', 'Frustration und Aggression haben keine Verbindung'], correct: 0, topic: 'Aggression', explain: 'Dollards These: Frustration kann Aggression auslösen, aber Menschen können auch anders reagieren (Rückzug, Depression).' },
+    { q: 'Was kennzeichnet eine Phobie?', opts: ['Angst vor spezifischen Situationen/Objekten/Tieren, die über das Normale hinausgeht', 'Eine normale Schutzreaktion auf reale Gefahren', 'Ein vorübergehender Affektzustand', 'Eine Form der Aggressivität'], correct: 0, topic: 'Angst', explain: 'Bei Phobien bezieht sich die Angst auf bestimmte Situationen oder Objekte und übersteigt das situativ angemessene Maß.' },
+    { q: 'Welche der vier Motivationsmerkmale beschreibt, wie stark eine Aktivität ausgeführt wird?', opts: ['Intensität', 'Richtung', 'Aktivierung', 'Ausdauer'], correct: 0, topic: 'Motivation', explain: 'Intensität beschreibt, wie stark, kräftig oder gründlich eine Aktivität ausgeführt wird.' },
+    { q: 'Was versteht man unter der sozialen Funktion von Gefühlen?', opts: ['Gefühle steuern den sozialen Umgang und stabilisieren Beziehungen', 'Gefühle schützen uns vor körperlichem Schaden', 'Gefühle zeigen an, was wir ablehnen', 'Gefühle aktivieren unser Verhalten'], correct: 0, topic: 'Funktionen von Gefühlen', explain: 'Die soziale Funktion: Liebe, Sympathie, Neid, Eifersucht usw. regulieren den Umgang miteinander und stabilisieren soziale Beziehungen.' },
+    { q: 'Was ist Volition in der Motivationspsychologie?', opts: ['Bildung einer Handlungsintention inkl. Planung und tatsächlichem Handeln', 'Die intrinsische Motivation einer Person', 'Ein biologischer Trieb nach Triebbefriedigung', 'Das Persönlichkeitsmerkmal der Ausdauer'], correct: 0, topic: 'Motivation', explain: 'Volition = Willenshandlung: vom Entschluss über die Planung bis zum tatsächlichen Handeln.' },
+  ],
+  hard: [
+    { q: 'Wie erklärt die humanistische Theorie (Rogers) die Entstehung von Aggression?', opts: ['Aggression entsteht bei Behinderung des Strebens nach Selbstentfaltung und Unabhängigkeit', 'Aggression ist ein angeborener Instinkt, der sich im Laufe der Evolution entwickelt hat', 'Aggression entsteht durch kognitive Schemata, die im Gedächtnis gespeichert sind', 'Aggression ist ausschließlich das Ergebnis von Frustration'], correct: 0, topic: 'Aggressionstheorien', explain: 'Aus Sicht der personenzentrierten Theorie (Rogers) entstehen Aggressionen bei der Verhinderung der Selbstentfaltung, Entwicklung und Unabhängigkeit.' },
+    { q: 'Welche Aussage zur Frustrations-Aggressions-These ist korrekt?', opts: ['Frustration ist eine mögliche, aber keine zwingend notwendige Bedingung für Aggression', 'Jede Frustration führt automatisch zu aggressivem Verhalten', 'Nur biologische Triebe können Aggression auslösen', 'Aggression tritt nur bei direkter körperlicher Bedrohung auf'], correct: 0, topic: 'Aggressionstheorien', explain: 'Obwohl die These einleuchtend ist, reagieren Menschen nicht immer mit Aggression auf Frustration — auch Rückzug oder Depression sind mögliche Reaktionen.' },
+    { q: 'Was unterscheidet direkte von indirekter Aggression?', opts: ['Direkte Aggression richtet sich gegen das Objekt selbst, indirekte gegen Stellvertreter', 'Direkte Aggression ist immer körperlich, indirekte ist immer verbal', 'Indirekte Aggression ist schwerer als direkte', 'Es gibt keinen wesentlichen Unterschied'], correct: 0, topic: 'Aggression', explain: 'Direkte Aggression: Fritz schlägt Hans. Indirekte Aggression: Fritz ärgert Hans jüngere Schwester — das Ziel ist dasselbe (Hans zu schaden), aber der Weg ist indirekt.' },
+    { q: 'Welches Konzept beschreibt Ekman zur Erkennung von Grundemotionen?', opts: ['Gesichtsausdruck und Körperhaltung sind kulturübergreifend gleich bei Grundemotionen', 'Grundemotionen sind ausschließlich erlernt und kulturspezifisch', 'Nur Körperhaltung, nicht Gesichtsausdruck, ist ein verlässliches Zeichen', 'Grundemotionen lassen sich nur durch Physiologie messen'], correct: 0, topic: 'Grundemotionen', explain: 'Ekman geht davon aus, dass Grundemotionen an Gesichtsausdruck und Körperhaltung erkennbar und kulturübergreifend gleich sind.' },
+    { q: 'Was sind psychosomatische Erkrankungen im Zusammenhang mit Angst?', opts: ['Körperliche Erkrankungen, die durch anhaltende psychische Belastung wie Angst verursacht werden', 'Psychische Erkrankungen, die durch körperliche Schmerzen entstehen', 'Vorgetäuschte Krankheiten zur Vermeidung von Angstsituationen', 'Erkrankungen, die nur bei Phobien auftreten'], correct: 0, topic: 'Folgen der Angst', explain: 'Psychosomatische Erkrankungen = körperliche Erkrankungen (Migräne, Asthma, Magengeschwür) als Folge längerer psychischer Belastung durch Angst.' },
+    { q: 'Was kennzeichnet kognitive Theorien zur Aggressionsentstehung?', opts: ['Aggressive kognitive Schemata im Gedächtnis steuern Verhalten in Konfliktsituationen', 'Aggression entsteht durch biologische Triebe, die nicht kontrollierbar sind', 'Aggression ist ausschließlich durch Frustration bedingt', 'Kognitive Theorien leugnen die Existenz von Aggression'], correct: 0, topic: 'Aggressionstheorien', explain: 'Kognitive Schemata wie „Wer mir dumm kommt, dem haue ich eine rein" sind im Gedächtnis gespeichert und steuern automatisch das Verhalten in passenden Situationen.' },
+  ]
+};
+
+const examQuestions = [
+  { type:'mc', q:'Welche drei Komponenten kennzeichnen den Begriff „Emotion"?', opts:['Körperliche Zustände, seelische Befindlichkeiten und Verhaltensbeeinflussung','Gedanken, Gefühle und Handlungen','Triebe, Bedürfnisse und Motive','Wahrnehmung, Aufmerksamkeit und Gedächtnis'], correct:0, topic:'Emotionen', explain:'Emotionen umfassen organische Komponenten, psychische Komponenten und beeinflussen das Verhalten.' },
+  { type:'mc', q:'Welcher Teil des limbischen Systems ist für die Weiterleitung von Emotionen ins Gedächtnis zuständig?', opts:['Hippocampus','Amygdala','Hypothalamus','Großhirnrinde'], correct:0, topic:'Biologische Grundlagen', explain:'Der Hippocampus leitet über die Amygdala emotional bewertete Inhalte ins Gedächtnis.' },
+  { type:'mc', q:'Was versteht man unter der Selektionsfunktion von Gefühlen?', opts:['Gefühle beeinflussen, was wahrgenommen wird','Gefühle melden körperliche Ungleichgewichte','Gefühle drücken sich in Mimik und Gestik aus','Gefühle stabilisieren soziale Beziehungen'], correct:0, topic:'Funktionen von Gefühlen', explain:'Die Selektionsfunktion: Gefühle beeinflussen in bestimmtem Maß, welche Reize wahrgenommen werden und wie.' },
+  { type:'mc', q:'Was ist die wichtigste Funktion der Angst nach der Theorie?', opts:['Schutzfunktion','Aktivierungsfunktion','Steuerungsfunktion','Regulationsfunktion'], correct:0, topic:'Funktionen der Angst', explain:'Die Schutzfunktion ist die wesentlichste Funktion der Angst und zeigt sich meist in Fluchtreaktionen.' },
+  { type:'mc', q:'Welche Aussage zu Aggressivität ist korrekt?', opts:['Aggressivität ist ein Persönlichkeitsmerkmal — die Neigung, aggressiv zu reagieren','Aggressivität und Aggression bedeuten dasselbe','Aggressivität ist immer eine psychische Störung','Aggressivität entsteht nur durch Frustration'], correct:0, topic:'Aggression', explain:'Aggressivität bezeichnet als Persönlichkeitsmerkmal die Neigung zur Aggression, nicht die Handlung selbst.' },
+  { type:'matching', q:'Ordne die Begriffe den richtigen Definitionen zu:', pairs:[{term:'Amygdala',def:'Steuerung/Auslösung von Emotionen'},{term:'Hippocampus',def:'Weiterleitung ins Gedächtnis'},{term:'Intrinsisch',def:'Beweggrund in der Person'},{term:'Phobie',def:'Angst vor spezifischen Situationen/Objekten'}], topic:'Gemischt', explain:'Amygdala = Emotionsauslösung; Hippocampus = Gedächtnis; Intrinsisch = innerer Antrieb; Phobie = spezifische Angst.' },
+  { type:'mc', q:'Was ist Progressive Muskelentspannung (PMR)?', opts:['Entspannungstechnik durch systematische An-/Entspannung von Muskelgruppen','Entspannungstechnik durch Selbstsuggestion nach J.H. Schultz','Eine Therapieform für Aggressionen','Eine Methode zur Konfrontation mit Phobien'], correct:0, topic:'Angstbewältigung', explain:'PMR = Progressive Muskelentspannung nach Jacobson — systematische Anspannung und Entspannung von Muskelgruppen.' },
+  { type:'mc', q:'Was beschreibt die Frustrations-Aggressions-These am besten?', opts:['Frustration kann, muss aber nicht zu Aggression führen','Jede Frustration führt zwingend zu Aggression','Aggression ist ausschließlich angeboren','Frustration und Aggression haben keine Verbindung'], correct:0, topic:'Aggressionstheorien', explain:'Dollards These: Frustration ist eine mögliche Ursache von Aggression, aber keine zwingende — andere Reaktionen wie Rückzug sind ebenfalls möglich.' },
+  { type:'mc', q:'Welcher Forscher unterscheidet 6 universelle Grundemotionen?', opts:['Paul Ekman','Carroll E. Izard','Richard Davidson','James A. Russell'], correct:0, topic:'Grundemotionen', explain:'Paul Ekman identifizierte die 6 Grundemotionen (Wut, Ekel, Angst, Freude, Traurigkeit, Überraschung).' },
+  { type:'mc', q:'Was ist Mobbing laut Definition?', opts:['Über längeren Zeitraum betriebene gezielte psychische Zerstörung von Menschen','Ein einmaliger Vorfall aggressiver Handlungen','Eine Form der Autoaggression','Spontane körperliche Aggression in Konfliktsituationen'], correct:0, topic:'Aggression', explain:'Mobbing = konsequent über längeren Zeitraum betriebene psychische Zerstörung von Mitschülern, Kollegen etc.' },
+];
+
+const glossaryData = [
+  { term: 'Emotion', def: 'Subjektive Erlebensweise (Ich-Zustand), die sich in körperlichen Veränderungen und psychischen Vorgängen äußert und das Verhalten beeinflusst.', cat: 'Grundbegriff', catColor: 'blue' },
+  { term: 'Affekt', def: 'Kurzer, intensiver Emotionszustand mit geringerer Verhaltenstendenz (z.B. Wutausbruch).', cat: 'Emotionen', catColor: 'amber' },
+  { term: 'Stimmung', def: 'Länger anhaltender Emotionszustand mit geringerer Intensität (z.B. Traurigkeit).', cat: 'Emotionen', catColor: 'blue' },
+  { term: 'Limbisches System', def: 'Gehirnbereich zwischen Stammhirn und Großhirnrinde. Zuständig für Entstehung und Regulation von Emotionen.', cat: 'Biologie', catColor: 'green' },
+  { term: 'Amygdala', def: 'Teil des limbischen Systems (griech. Mandel). Zentrum zur Steuerung und Auslösung von Emotionen; bewertet als lustvoll oder unlustvoll.', cat: 'Biologie', catColor: 'green' },
+  { term: 'Hippocampus', def: 'Teil des limbischen Systems. Leitet emotional bewertete Inhalte ins Gedächtnis; beteiligt an Gedächtnisvorgängen und räumlicher Orientierung.', cat: 'Biologie', catColor: 'green' },
+  { term: 'Emotionaler Stil', def: 'Begriff von Richard Davidson: die persönliche Art, mit welcher Häufigkeit und Wahrscheinlichkeit bestimmte Emotionen und Stimmungen auftreten.', cat: 'Emotionen', catColor: 'purple' },
+  { term: 'Emotionsregulation', def: 'Prozess, der bestimmt, welche Emotionen wir haben, wie wir sie erleben und wie wir sie ausdrücken.', cat: 'Emotionen', catColor: 'blue' },
+  { term: 'Grundemotionen (Ekman)', def: 'Wut, Ekel, Angst, Freude, Traurigkeit, Überraschung — universell in allen Kulturen, erkennbar an Gesichtsausdruck und Körperhaltung.', cat: 'Emotionen', catColor: 'amber' },
+  { term: 'Angst', def: 'Bedrohliche, unangenehme Erlebnisweise mit physiologischen und psychischen Vorgängen. Bezieht sich auf reale oder vermeintlich reale Bedrohungen.', cat: 'Angst', catColor: 'red' },
+  { term: 'Ängstlichkeit', def: 'Persönlichkeitsmerkmal: die Neigung einer Person, häufig Angst zu erleben.', cat: 'Angst', catColor: 'red' },
+  { term: 'Phobie', def: 'Angst, die sich auf spezifische Situationen, Objekte oder Tiere bezieht und über das situativ angemessene Maß hinausgeht.', cat: 'Angst', catColor: 'red' },
+  { term: 'Psychosomatisch', def: 'Körperliche Erkrankungen (z.B. Migräne, Asthma, Magengeschwür), die durch anhaltende psychische Belastung wie Angst verursacht werden.', cat: 'Angst', catColor: 'amber' },
+  { term: 'PMR', def: 'Progressive Muskelentspannung nach Jacobson: Entspannungstechnik durch systematische An- und Entspannung von Muskelgruppen.', cat: 'Bewältigung', catColor: 'green' },
+  { term: 'Autogenes Training (AT)', def: 'Entspannungstechnik nach J.H. Schultz (1884–1970) — Selbstsuggestion zur Entspannung und Stressbewältigung.', cat: 'Bewältigung', catColor: 'green' },
+  { term: 'Motiv', def: 'Von außen nicht erkennbarer Beweggrund, der menschliches Verhalten aktiviert und auf ein Ziel hin steuert.', cat: 'Motivation', catColor: 'blue' },
+  { term: 'Motivation', def: 'Prozess, durch den ein Organismus auf ein Ziel hin in Bewegung gesetzt wird. Merkmale: Aktivierung, Richtung, Intensität, Ausdauer.', cat: 'Motivation', catColor: 'blue' },
+  { term: 'Intrinsische Motivation', def: 'Beweggrund liegt in der Person selbst — Interesse, Freude an der Tätigkeit, innere Überzeugung.', cat: 'Motivation', catColor: 'green' },
+  { term: 'Extrinsische Motivation', def: 'Beweggrund liegt außerhalb der Person — Belohnung, Noten, Anerkennung, Druck von außen.', cat: 'Motivation', catColor: 'amber' },
+  { term: 'Volition', def: 'Willenshandlung: Bildung einer Handlungsintention, die Planung und das tatsächliche Ausführen einer Handlung umfasst.', cat: 'Motivation', catColor: 'purple' },
+  { term: 'Aggression', def: 'Alle Verhaltensweisen, die eine direkte oder indirekte absichtliche Schädigung von Organismen und/oder Gegenständen beabsichtigen.', cat: 'Aggression', catColor: 'red' },
+  { term: 'Aggressivität', def: 'Persönlichkeitsmerkmal: die Neigung einer Person, aggressiv zu reagieren.', cat: 'Aggression', catColor: 'red' },
+  { term: 'Autoaggression', def: 'Auf sich selbst gerichtete Aggression — z.B. Selbstverletzungen.', cat: 'Aggression', catColor: 'red' },
+  { term: 'Mobbing', def: 'Über längeren Zeitraum konsequent betriebene gezielte psychische Zerstörung von Menschen (z.B. Mitschüler, Kollegen).', cat: 'Aggression', catColor: 'red' },
+  { term: 'Frustrations-Aggressions-These', def: 'These von Dollard: Frustration (Hinderung einer Handlung / Nichterfüllung von Erwartungen) kann, muss aber nicht, Aggression auslösen.', cat: 'Aggression', catColor: 'amber' },
+];
+
+// ═══════════════════════════════════════════
+//  ENGINE
+// ═══════════════════════════════════════════
+let currentPage='landing', crashIndex=0, crashVisited=new Set([0]);
+let fcCards=[], fcIndex=0, fcFlipped=false, fcGoodCount=0;
+let matchState={}, dragItem=null;
+let quizDifficulty='easy', quizQuestions=[], quizIndex=0, quizScore=0;
+let quizHistory=JSON.parse(localStorage.getItem('em_quiz_history')||'[]');
+let examList=[], examIndex=0, examUserAnswers=[], examTimer=null, examSeconds=0, examMatchPlacements={};
+let progressState={standard:{},full:{}};
+const pageNames={landing:'Startseite',crash:'Crash Course',standard:'Standard',full:'Vollständig',flashcards:'Karteikarten',matching:'Zuordnung',quiz:'Quiz',exam:'Prüfungssimulation',glossary:'Glossar'};
+
+function showPage(id, navEl) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.sidebar-item').forEach(i=>i.classList.remove('active'));
+  (navEl||document.querySelector(`.sidebar-item[data-nav="${id}"]`))?.classList.add('active');
+  document.getElementById('breadcrumb-current').textContent=pageNames[id]||id;
+  currentPage=id; window.scrollTo({top:0,behavior:'smooth'});
+  if(window.innerWidth<=768) document.body.classList.remove('sidebar-mobile-open');
+  if(id==='crash') initCrash();
+  if(id==='standard') initSummary('standard',standardCards);
+  if(id==='full') initSummary('full',fullCards);
+  if(id==='flashcards') initFlashcards();
+  if(id==='matching') initMatching();
+  if(id==='quiz') renderQuizHistory();
+  if(id==='glossary') renderGlossary();
+  if(id==='exam') initExamSetup();
+}
+function toggleSidebar(){document.body.classList.toggle('sidebar-collapsed')}
+function toggleSidebarMobile(){window.innerWidth<=768?document.body.classList.toggle('sidebar-mobile-open'):toggleSidebar()}
+function toggleDark(){document.documentElement.toggleAttribute('data-dark')}
+window.addEventListener('scroll',()=>document.getElementById('btt').classList.toggle('visible',window.scrollY>300));
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT') return;
+  if(e.key==='d'||e.key==='D') toggleDark();
+  if(e.key==='Escape') showPage('landing',null);
+  if(currentPage==='flashcards'&&e.key===' '){e.preventDefault();flipCard()}
+  if(currentPage==='crash'){if(e.key==='ArrowRight')crashNext();if(e.key==='ArrowLeft')crashPrev()}
+});
+
+function initCrash(){crashIndex=0;crashVisited=new Set([0]);renderCrashSlide()}
+function renderCrashSlide(){
+  const s=crashSlides[crashIndex];
+  document.getElementById('crash-cur').textContent=crashIndex+1;
+  document.getElementById('crash-total-slides').textContent=crashSlides.length;
+  document.getElementById('crash-prev-btn').disabled=crashIndex===0;
+  document.getElementById('crash-next-btn').textContent=crashIndex===crashSlides.length-1?'Fertig ✓':'Weiter →';
+  document.getElementById('crash-slide-container').innerHTML=`<div class="crash-slide"><div class="crash-slide-eyebrow">${s.eyebrow}</div><div class="crash-slide-title">${s.title}</div><div class="crash-slide-body"><ul>${s.bullets.map(b=>`<li>${b}</li>`).join('')}</ul></div></div>`;
+  const dotsEl=document.getElementById('crash-dots');dotsEl.innerHTML='';
+  crashSlides.forEach((_,i)=>{const d=document.createElement('div');d.className='crash-dot'+(i===crashIndex?' active':crashVisited.has(i)?' done':'');d.onclick=()=>{crashIndex=i;crashVisited.add(i);renderCrashSlide()};dotsEl.appendChild(d)});
+}
+function crashNext(){if(crashIndex<crashSlides.length-1){crashIndex++;crashVisited.add(crashIndex);renderCrashSlide()}else showPage('quiz',null)}
+function crashPrev(){if(crashIndex>0){crashIndex--;renderCrashSlide()}}
+
+function initSummary(mode,cards){
+  const grid=document.getElementById(mode+'-grid');
+  if(grid.children.length>0)return;
+  progressState[mode]={};
+  cards.forEach((c,i)=>{
+    const card=document.createElement('div');
+    card.className='topic-card'+(i===0?' open':'');card.id=mode+'-card-'+i;
+    card.innerHTML=`<div class="topic-card-header" onclick="toggleCard(this.parentElement)"><span class="topic-emoji">${c.emoji}</span><span class="topic-card-title">${c.title}</span><span class="topic-card-meta">${c.meta}</span><div class="topic-card-check" onclick="event.stopPropagation();checkCard('${mode}',${i},${cards.length})"><svg viewBox="0 0 24 24" fill="none" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div><svg class="topic-card-chevron" viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div><div class="topic-card-body">${c.bodyHtml}</div>`;
+    grid.appendChild(card);
+  });
+  document.getElementById(mode+'-prog-txt').textContent='0 / '+cards.length;
+}
+function toggleCard(card){card.classList.toggle('open')}
+function checkCard(mode,idx,total){
+  const el=document.getElementById(mode+'-card-'+idx);if(!el)return;
+  el.classList.contains('checked')?(el.classList.remove('checked'),progressState[mode][idx]=false):(el.classList.add('checked'),progressState[mode][idx]=true);
+  const count=Object.values(progressState[mode]).filter(v=>v).length;
+  const pct=Math.round(count/total*100);
+  const bar=document.getElementById(mode+'-prog');const txt=document.getElementById(mode+'-prog-txt');
+  if(bar)bar.style.width=pct+'%';if(txt)txt.textContent=count+' / '+total;
+}
+
+function initFlashcards(){
+  fcCards=shuffle([...flashcardsData]);fcIndex=0;fcFlipped=false;fcGoodCount=0;
+  document.getElementById('fc-done-wrap').style.display='none';
+  document.getElementById('fc-main-wrap').style.display='block';
+  document.getElementById('fc-count-good').textContent='0';
+  document.getElementById('fc-remaining').textContent=fcCards.length;
+  renderFcCard();
+}
+function renderFcCard(){
+  if(fcCards.length===0){document.getElementById('fc-main-wrap').style.display='none';document.getElementById('fc-done-wrap').style.display='block';launchConfetti();return}
+  const c=fcCards[fcIndex%fcCards.length];
+  document.getElementById('fc-term').textContent=c.term;
+  document.getElementById('fc-def').textContent=c.def;
+  document.getElementById('fc-current').textContent=(fcIndex%fcCards.length)+1;
+  document.getElementById('fc-total').textContent=fcCards.length;
+  document.getElementById('flashcard').classList.remove('flipped');
+  document.getElementById('conf-row').style.display='none';fcFlipped=false;
+}
+function flipCard(){fcFlipped=!fcFlipped;document.getElementById('flashcard').classList.toggle('flipped',fcFlipped);document.getElementById('conf-row').style.display=fcFlipped?'flex':'none'}
+function rateCard(rating){
+  const ri=fcIndex%fcCards.length;
+  if(rating==='good'){fcCards.splice(ri,1);fcGoodCount++;document.getElementById('fc-count-good').textContent=fcGoodCount;document.getElementById('fc-remaining').textContent=fcCards.length;if(fcIndex>=fcCards.length&&fcCards.length>0)fcIndex=0}
+  else{const card=fcCards.splice(ri,1)[0];fcCards.push(card);fcIndex=ri}
+  renderFcCard();
+}
+
+function initMatching(){
+  const pairs=shuffle([...matchingData]);
+  matchState={pairs,placements:{},termOrder:shuffle(pairs.map(d=>d.term)),defOrder:shuffle(pairs.map(d=>d.def))};
+  document.getElementById('matching-result').style.display='none';renderMatchingUI();
+}
+function renderMatchingUI(){
+  const tc=document.getElementById('match-terms');const dc=document.getElementById('match-defs');tc.innerHTML='';dc.innerHTML='';
+  matchState.termOrder.forEach(term=>{
+    if(Object.keys(matchState.placements).includes(term))return;
+    const el=document.createElement('div');el.className='match-item';el.draggable=true;el.textContent=term;el.dataset.term=term;
+    el.addEventListener('dragstart',()=>{dragItem=term;el.classList.add('dragging')});
+    el.addEventListener('dragend',()=>el.classList.remove('dragging'));
+    tc.appendChild(el);
+  });
+  if(tc.children.length===0)tc.innerHTML='<div style="color:var(--text3);font-size:0.82rem;padding:10px;text-align:center">Alle platziert</div>';
+  matchState.defOrder.forEach(def=>{
+    const zone=document.createElement('div');zone.className='drop-zone';zone.dataset.def=def;
+    const assigned=Object.keys(matchState.placements).find(k=>matchState.placements[k]===def);
+    if(assigned){zone.classList.add('filled');zone.innerHTML=`<span class="placed-label">${assigned}</span>${def}<button class="remove-placement" onclick="removePlacement('${assigned}')">✕</button>`}
+    else{zone.textContent=def;zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('drag-over')});zone.addEventListener('dragleave',()=>zone.classList.remove('drag-over'));zone.addEventListener('drop',()=>{zone.classList.remove('drag-over');if(!dragItem)return;const ex=Object.keys(matchState.placements).find(k=>matchState.placements[k]===def);if(ex)delete matchState.placements[ex];matchState.placements[dragItem]=def;renderMatchingUI()})}
+    dc.appendChild(zone);
+  });
+}
+function removePlacement(term){delete matchState.placements[term];renderMatchingUI();document.getElementById('matching-result').style.display='none'}
+function checkMatching(){
+  let correct=0;matchState.pairs.forEach(p=>{if(matchState.placements[p.term]===p.def)correct++});
+  const total=matchState.pairs.length;const placed=Object.keys(matchState.placements).length;
+  const result=document.getElementById('matching-result');result.style.display='block';
+  if(placed<total){result.style.cssText='background:var(--amber-bg);color:var(--amber);display:block;font-size:0.82rem;margin-top:10px;padding:10px 14px;border-radius:var(--radius-sm)';result.textContent=`Noch ${total-placed} Begriff(e) nicht platziert.`;return}
+  const pct=Math.round(correct/total*100);
+  result.style.cssText=`background:${pct===100?'var(--green-bg)':pct>=50?'var(--amber-bg)':'var(--red-bg)'};color:${pct===100?'var(--green)':pct>=50?'var(--amber)':'var(--red)'};display:block;font-size:0.82rem;margin-top:10px;padding:10px 14px;border-radius:var(--radius-sm)`;
+  result.textContent=`${correct} von ${total} richtig (${pct}%)${pct===100?' — Perfekt! 🎉':''}`;if(pct===100)launchConfetti();
+}
+function resetMatching(){initMatching()}
+
+function setDifficulty(diff,btn){quizDifficulty=diff;document.querySelectorAll('.diff-btn').forEach(b=>b.className='diff-btn');btn.classList.add('active-'+diff)}
+function startQuiz(){
+  const pool=shuffle([...allQuizQuestions[quizDifficulty]]);quizQuestions=pool.slice(0,Math.min(pool.length,16));
+  quizIndex=0;quizScore=0;
+  document.getElementById('quiz-setup').style.display='none';document.getElementById('quiz-run').style.display='block';document.getElementById('quiz-result').style.display='none';
+  document.getElementById('q-total').textContent=quizQuestions.length;renderQuestion();
+}
+function renderQuestion(){
+  const q=quizQuestions[quizIndex];
+  document.getElementById('q-num').textContent=quizIndex+1;
+  document.getElementById('q-label').textContent=`Frage ${quizIndex+1} — ${q.topic}`;
+  document.getElementById('q-text').textContent=q.q;
+  document.getElementById('q-explain').className='quiz-explain';
+  document.getElementById('quiz-next-btn').style.display='none';
+  document.getElementById('quiz-prog-bar').style.width=(quizIndex/quizQuestions.length*100)+'%';
+  const opts=document.getElementById('q-options');opts.innerHTML='';
+  const letters=['A','B','C','D'];
+  const shuffledOpts=shuffle(q.opts.map((t,i)=>({text:t,isCorrect:i===q.correct})));
+  shuffledOpts.forEach((opt,i)=>{
+    const btn=document.createElement('button');btn.className='quiz-option';
+    btn.innerHTML=`<span class="quiz-opt-letter">${letters[i]}</span>${opt.text}`;
+    btn.onclick=()=>{
+      opts.querySelectorAll('.quiz-option').forEach(b=>b.onclick=null);
+      if(opt.isCorrect){btn.classList.add('correct');quizScore++}
+      else{btn.classList.add('wrong');shuffledOpts.forEach((o,j)=>{if(o.isCorrect)opts.children[j]?.classList.add('reveal-correct')})}
+      document.getElementById('q-explain').textContent=q.explain;document.getElementById('q-explain').classList.add('visible');
+      document.getElementById('quiz-next-btn').style.display='inline-flex';
+    };
+    opts.appendChild(btn);
+  });
+}
+function nextQuestion(){quizIndex++;quizIndex>=quizQuestions.length?endQuiz():renderQuestion()}
+function endQuiz(){
+  document.getElementById('quiz-run').style.display='none';document.getElementById('quiz-result').style.display='block';
+  const pct=quizScore/quizQuestions.length;const grade=calcGrade(pct);
+  const ring=document.getElementById('result-ring');ring.className='quiz-score-ring '+(pct>=0.75?'good':pct>=0.5?'ok':'low');
+  document.getElementById('result-score').textContent=`${quizScore}/${quizQuestions.length}`;
+  document.getElementById('result-grade').textContent=`Note: ~${grade}`;
+  document.getElementById('result-sub').textContent=pct>=0.8?'Ausgezeichnet!':pct>=0.6?'Gut gemacht — noch etwas üben!':'Mehr Wiederholung empfohlen.';
+  quizHistory.unshift({score:quizScore,total:quizQuestions.length,diff:quizDifficulty,grade,date:new Date().toLocaleDateString('de-CH')});
+  quizHistory=quizHistory.slice(0,5);localStorage.setItem('em_quiz_history',JSON.stringify(quizHistory));
+  if(pct>=0.7)launchConfetti();
+}
+function showQuizSetup(){document.getElementById('quiz-setup').style.display='block';document.getElementById('quiz-run').style.display='none';document.getElementById('quiz-result').style.display='none';renderQuizHistory()}
+function abortQuiz(){showQuizSetup()}
+function renderQuizHistory(){
+  const list=document.getElementById('history-list');if(!list)return;
+  if(!quizHistory.length){list.innerHTML='<div class="empty-state">Noch keine Versuche.</div>';return}
+  list.innerHTML='';
+  quizHistory.forEach(h=>{const pct=h.score/h.total;const cls=pct>=0.75?'good':pct>=0.5?'ok':'low';const diff={easy:'Leicht',medium:'Mittel',hard:'Schwer'}[h.diff]||h.diff;const div=document.createElement('div');div.className='history-item';div.innerHTML=`<span class="history-score-pill ${cls}">${h.score}/${h.total}</span><span>Note ~${h.grade}</span><span style="margin-left:auto;color:var(--text3)">${diff} · ${h.date}</span>`;list.appendChild(div)});
+}
+
+function initExamSetup(){
+  document.getElementById('exam-meta-questions').textContent=examQuestions.length;
+  document.getElementById('exam-meta-time').textContent='~'+Math.ceil(examQuestions.length*60/60);
+}
+function startExam(){
+  examList=shuffle([...examQuestions]);examIndex=0;
+  examUserAnswers=new Array(examList.length).fill(null);
+  examSeconds=examList.length*60;
+  document.getElementById('exam-setup-view').style.display='none';
+  document.getElementById('exam-run-view').style.display='block';
+  document.getElementById('exam-result-view').style.display='none';
+  document.getElementById('exam-q-total').textContent=examList.length;
+  startExamTimer();renderExamQuestion();
+}
+function startExamTimer(){
+  if(examTimer)clearInterval(examTimer);
+  examTimer=setInterval(()=>{
+    examSeconds--;
+    const m=Math.floor(examSeconds/60).toString().padStart(2,'0');const s=(examSeconds%60).toString().padStart(2,'0');
+    const el=document.getElementById('exam-timer');
+    if(el){el.textContent=`${m}:${s}`;if(examSeconds<=60)el.classList.add('urgent')}
+    if(examSeconds<=0){clearInterval(examTimer);endExam()}
+  },1000);
+}
+function renderExamQuestion(){
+  const q=examList[examIndex];
+  document.getElementById('exam-q-num').textContent=examIndex+1;
+  document.getElementById('exam-q-label').textContent=`Aufgabe ${examIndex+1} von ${examList.length}`;
+  document.getElementById('exam-q-text').textContent=q.q;
+  document.getElementById('exam-prog-bar').style.width=(examIndex/examList.length*100)+'%';
+  document.getElementById('exam-next-btn').style.display='none';
+  const mcWrap=document.getElementById('exam-q-options');
+  const matchWrap=document.getElementById('exam-matching-wrap');
+  mcWrap.innerHTML='';mcWrap.style.display='flex';matchWrap.style.display='none';matchWrap.innerHTML='';
+  if(q.type==='mc'){
+    const letters=['A','B','C','D'];
+    const shuffledOpts=shuffle(q.opts.map((t,i)=>({text:t,isCorrect:i===q.correct})));
+    shuffledOpts.forEach((opt,i)=>{
+      const btn=document.createElement('button');btn.className='quiz-option';
+      btn.innerHTML=`<span class="quiz-opt-letter">${letters[i]}</span>${opt.text}`;
+      btn.onclick=()=>{mcWrap.querySelectorAll('.quiz-option').forEach(b=>b.classList.remove('selected-exam'));btn.classList.add('selected-exam');examUserAnswers[examIndex]={selected:opt.text,isCorrect:opt.isCorrect,correctText:q.opts[q.correct]};document.getElementById('exam-next-btn').style.display='inline-flex'};
+      mcWrap.appendChild(btn);
+    });
+  } else if(q.type==='matching'){
+    mcWrap.style.display='none';matchWrap.style.display='block';
+    examMatchPlacements={};renderExamMatchWidget(q,matchWrap);
+    document.getElementById('exam-next-btn').style.display='inline-flex';
+  }
+}
+function renderExamMatchWidget(q,wrap){
+  const terms=shuffle(q.pairs.map(p=>p.term));const defs=shuffle(q.pairs.map(p=>p.def));
+  wrap.innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><div class="matching-col-label">Begriffe</div><div id="em-terms" style="display:flex;flex-direction:column;gap:6px"></div></div><div><div class="matching-col-label">Definitionen</div><div id="em-defs" style="display:flex;flex-direction:column;gap:6px"></div></div></div>`;
+  const tc=wrap.querySelector('#em-terms');const dc=wrap.querySelector('#em-defs');
+  terms.forEach(term=>{const el=document.createElement('div');el.className='match-item';el.draggable=true;el.textContent=term;el.dataset.term=term;el.addEventListener('dragstart',()=>{dragItem=term;el.classList.add('dragging')});el.addEventListener('dragend',()=>el.classList.remove('dragging'));tc.appendChild(el)});
+  defs.forEach(def=>{const zone=document.createElement('div');zone.className='drop-zone';zone.dataset.def=def;zone.textContent=def;zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('drag-over')});zone.addEventListener('dragleave',()=>zone.classList.remove('drag-over'));zone.addEventListener('drop',()=>{zone.classList.remove('drag-over');if(!dragItem)return;examMatchPlacements[dragItem]=def;zone.classList.add('filled');zone.innerHTML=`<span class="placed-label">${dragItem}</span>${def}`;examUserAnswers[examIndex]={placements:{...examMatchPlacements},pairs:q.pairs}});dc.appendChild(zone)});
+}
+function nextExamQuestion(){examIndex++;if(examIndex>=examList.length)endExam();else renderExamQuestion()}
+function endExam(){
+  clearInterval(examTimer);
+  document.getElementById('exam-run-view').style.display='none';document.getElementById('exam-result-view').style.display='block';
+  let correct=0;const corrections=[];
+  examList.forEach((q,i)=>{
+    const ua=examUserAnswers[i];let wasCorrect=false,yourText='Keine Antwort',correctText='';
+    if(q.type==='mc'){wasCorrect=ua?.isCorrect||false;yourText=ua?.selected||'Keine Antwort';correctText=ua?.correctText||q.opts[q.correct]}
+    else if(q.type==='matching'){if(ua?.placements)wasCorrect=q.pairs.every(p=>ua.placements[p.term]===p.def);yourText=ua?.placements?Object.entries(ua.placements).map(([k,v])=>`${k}→${v}`).join(', '):'Keine Antwort';correctText=q.pairs.map(p=>`${p.term}→${p.def}`).join(', ')}
+    if(wasCorrect)correct++;corrections.push({q,wasCorrect,yourText,correctText});
+  });
+  const pct=correct/examList.length;const grade=calcGrade(pct);
+  const ring=document.getElementById('exam-result-ring');ring.className='quiz-score-ring '+(pct>=0.75?'good':pct>=0.5?'ok':'low');
+  document.getElementById('exam-result-score').textContent=`${correct}/${examList.length}`;
+  document.getElementById('exam-result-grade').textContent=`Geschätzte Note: ~${grade}`;
+  document.getElementById('exam-result-sub').textContent=pct>=0.8?'Sehr gut!':pct>=0.6?'Auf dem richtigen Weg!':'Empfehlung: Zusammenfassungen nochmals lesen.';
+  const corrList=document.getElementById('exam-correction-list');corrList.innerHTML='';
+  corrections.forEach((item,i)=>{const div=document.createElement('div');div.className='exam-correction-item '+(item.wasCorrect?'correct-item':'wrong-item');div.innerHTML=`<div class="correction-q-text">${i+1}. ${item.q.q}</div><div class="correction-your ${item.wasCorrect?'was-correct':'was-wrong'}">${item.wasCorrect?'✓':'✗'} Deine Antwort: <strong>${item.yourText}</strong></div>${!item.wasCorrect?`<div class="correction-answer">✓ Richtige Antwort: <strong>${item.correctText}</strong></div>`:''}<div class="correction-explain">${item.q.explain||''}</div>`;corrList.appendChild(div)});
+  if(pct>=0.7)launchConfetti();
+}
+function resetExam(){clearInterval(examTimer);document.getElementById('exam-setup-view').style.display='block';document.getElementById('exam-run-view').style.display='none';document.getElementById('exam-result-view').style.display='none';const t=document.getElementById('exam-timer');if(t){t.textContent='–:––';t.classList.remove('urgent')}}
+
+function renderGlossary(filter=''){
+  const grid=document.getElementById('glossary-grid');grid.innerHTML='';
+  const filtered=glossaryData.filter(g=>!filter||g.term.toLowerCase().includes(filter.toLowerCase())||g.def.toLowerCase().includes(filter.toLowerCase()));
+  filtered.forEach(g=>{const card=document.createElement('div');card.className='glossary-card';card.innerHTML=`<div class="glossary-term">${g.term}</div><div class="glossary-def">${g.def}</div><span class="glossary-tag" style="background:var(--${g.catColor}-bg);color:var(--${g.catColor})">${g.cat}</span>`;grid.appendChild(card)});
+  if(!filtered.length)grid.innerHTML='<div class="empty-state" style="grid-column:1/-1">Kein Eintrag gefunden.</div>';
+}
+function filterGlossary(val){renderGlossary(val)}
+
+function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
+function calcGrade(pct){if(pct>=0.92)return'6.0';if(pct>=0.83)return'5.5';if(pct>=0.75)return'5.0';if(pct>=0.65)return'4.5';if(pct>=0.55)return'4.0';if(pct>=0.44)return'3.5';return'3.0'}
+function launchConfetti(){const colors=['#c9622a','#2d6a4f','#1d4e89','#92400e','#5b21b6'];for(let i=0;i<60;i++){const el=document.createElement('div');el.className='confetti-piece';el.style.cssText=`left:${Math.random()*100}vw;top:-10px;background:${colors[Math.floor(Math.random()*colors.length)]};animation-duration:${1.5+Math.random()*2}s;animation-delay:${Math.random()*0.5}s;width:${6+Math.random()*6}px;height:${6+Math.random()*6}px`;document.body.appendChild(el);setTimeout(()=>el.remove(),4000)}}
+</script>
+</body>
+</html>
